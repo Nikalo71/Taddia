@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&family=Caveat:wght@500;700&family=IBM+Plex+Mono:wght@400;600&family=Archivo:wght@500;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet"><style>body{margin:0;background:#ebe7e0;font-family:'Instrument Sans',system-ui,sans-serif;color:#1d1b18}a{color:#1d1b18}a:hover{color:#9b3b45}button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:12px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 12px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.6)}.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}.dv-next{margin:28px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.55)}</style></helmet>
+<section class="dv-turn" id="t5">
+<div class="dv-thd"><a class="dv-tid" href="#t5">5</a><span class="dv-tname">Multi-substances (classes du DSM-5) + heure enregistrée automatiquement — style de <a class="dv-oid" href="#4c">4c</a></span></div>
+<p style="margin:0 0 20px;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.55);max-width:720px;text-wrap:pretty">Chaque tap sur « + » enregistre l'heure exacte, sans autre saisie. Le menu reprend les 10 classes de substances du DSM-5 (avec les sous-types pour les hallucinogènes et les stimulants). Activez une substance dans <a class="dv-oid" href="#5b">5b</a> (ou via « Ajouter une substance » dans <a class="dv-oid" href="#5a">5a</a>) : elle apparaît aussitôt sur l'accueil.</p>
+<div class="dv-opts">
+
+<div class="dv-opt" id="5a">
+<div class="dv-olabel"><a class="dv-oid" href="#5a">5a</a>Accueil — compteurs suivis + journal horodaté</div>
+<div style="width:360px;height:760px;border-radius:48px;background:#1c1917;padding:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(28,25,23,.18)">
+<div style="position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:#fafaf9;display:flex;flex-direction:column;color:#1c1917;font-family:'Instrument Sans',sans-serif">
+<div style="display:flex;justify-content:space-between;font:600 13px 'Instrument Sans';padding:16px 26px 0"><span>{{ clock }}</span><span style="color:#a8a29e">●●●</span></div>
+<div style="padding:18px 20px 14px 22px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #e7e5e4">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'Instrument Sans';color:#78716c;text-transform:capitalize">{{ dateLabel }}</span><span style="font:400 34px/1.05 'Instrument Serif'">Aujourd'hui</span></div>
+<button onClick="{{ openSheet }}" style="flex:none;white-space:nowrap;border:1px solid #d6d3d1;background:#fff;color:#1c1917;border-radius:10px;font:600 13px 'Instrument Sans';min-height:40px;padding:0 12px" style-hover="background:#f5f5f4">Mes suivis · {{ trackedCount }}</button>
+</div>
+<div style="flex:1;overflow:auto;display:flex;flex-direction:column">
+<sc-for list="{{ trackers }}" as="t" hint-placeholder-count="2">
+<div style="display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:10px;padding:12px 16px 12px 22px;border-bottom:1px solid #f0efed">
+<div style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="display:flex;align-items:center;gap:8px;font:600 15px 'Instrument Sans'"><span style="flex:none;width:8px;height:8px;border-radius:50%;background:{{ t.color }}"></span>{{ t.name }}</span><span style="font:400 12px 'Instrument Sans';color:#78716c;padding-left:16px">{{ t.last }}</span></div>
+<button onClick="{{ t.remove }}" aria-label="Retirer la dernière prise" style="width:36px;height:44px;border:1px solid {{ t.minusBorder }};border-radius:10px;background:#fff;color:{{ t.minusColor }};font:400 22px/1 'Instrument Sans'" style-hover="background:#f5f5f4" style-active="transform:scale(.92)">−</button>
+<span style="font:600 26px 'IBM Plex Mono';min-width:30px;text-align:center">{{ t.count }}</span>
+<button onClick="{{ t.add }}" aria-label="Ajouter" style="width:48px;height:48px;border:none;border-radius:12px;background:#1c1917;color:#fafaf9;font:400 26px/1 'Instrument Sans'" style-hover="background:#44403c" style-active="transform:scale(.92)">+</button>
+</div>
+</sc-for>
+<div style="margin:14px 16px 2px;padding:12px 14px 10px;background:#fff;border:1px solid #e7e5e4;border-radius:14px;display:flex;flex-direction:column;gap:8px">
+<div style="display:grid;grid-template-columns:84px 1fr 50px;gap:8px;align-items:center"><span style="font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.08em;text-transform:uppercase">7 jours</span><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px"><sc-for list="{{ weekDays }}" as="d" hint-placeholder-count="7"><span style="text-align:center;font:400 10px 'Instrument Sans';font-weight:{{ d.fw }};color:{{ d.color }}">{{ d.label }}</span></sc-for></div><span></span></div>
+<sc-for list="{{ trend }}" as="r" hint-placeholder-count="2">
+<div style="display:grid;grid-template-columns:84px 1fr 50px;gap:8px;align-items:end">
+<span style="font:500 12px/1.2 'Instrument Sans';color:#44403c;padding-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.name }}</span>
+<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:28px">
+<sc-for list="{{ r.bars }}" as="b" hint-placeholder-count="7"><div style="height:{{ b.h }};background:{{ b.bg }};opacity:{{ b.op }};border-radius:2px;transition:height .3s"></div></sc-for>
+</div>
+<span style="font:400 10px 'IBM Plex Mono';color:#78716c;text-align:right;padding-bottom:2px">{{ r.avg }}</span>
+</div>
+</sc-for>
+</div>
+
+<div style="padding:8px 22px 16px;display:flex;flex-direction:column">
+<span style="font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.08em;text-transform:uppercase;padding-bottom:4px">Journal du jour</span>
+<sc-for list="{{ journal }}" as="e" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:52px 10px 1fr;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0efed"><span style="font:400 13px 'IBM Plex Mono';color:#57534e">{{ e.time }}</span><span style="width:8px;height:8px;border-radius:50%;background:{{ e.color }}"></span><span style="font:400 14px 'Instrument Sans'">{{ e.label }}</span></div></sc-for>
+<sc-if value="{{ noEntries }}" hint-placeholder-val="{{ false }}"><span style="font:italic 400 18px 'Instrument Serif';color:#78716c;padding:10px 0">Rien de noté pour l'instant.</span></sc-if>
+</div>
+<div style="margin:4px 22px 0;display:flex;flex-direction:column;align-items:flex-start"><a href="consonote/confidentialite.html" target="_blank" rel="noopener" style="min-height:44px;display:flex;align-items:center;font:500 13px 'Instrument Sans';color:#57534e;text-decoration:underline;text-underline-offset:3px">Données stockées uniquement sur cet appareil</a><a href="#5e" style="min-height:44px;display:flex;align-items:center;font:500 13px 'Instrument Sans';color:#57534e;text-decoration:underline;text-underline-offset:3px">Partager</a></div>
+</div>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:16px;right:16px;bottom:22px;background:#1c1917;color:#fafaf9;border-radius:12px;padding:4px 8px 4px 14px;display:flex;justify-content:space-between;align-items:center;font:500 14px 'Instrument Sans'"><span>Noté · {{ toastText }}</span><button onClick="{{ undo }}" style="border:none;background:none;color:#fafaf9;font:600 14px 'Instrument Sans';min-height:44px;padding:0 8px;text-decoration:underline">Annuler</button></div></sc-if>
+<sc-if value="{{ sheetOpen }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeSheet }}" style="position:absolute;inset:0;background:rgba(28,25,23,.4)"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:86%;background:#fafaf9;border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden">
+<div style="display:flex;justify-content:center;padding:8px 0 0"><span style="width:36px;height:4px;border-radius:2px;background:#d6d3d1"></span></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;padding:12px 20px 12px 22px;border-bottom:1px solid #e7e5e4"><div style="display:flex;flex-direction:column;gap:2px"><span style="font:400 26px/1.1 'Instrument Serif'">Substances suivies</span><span style="font:400 12px 'Instrument Sans';color:#78716c">Classes du DSM-5 · {{ trackedCount }} active(s)</span></div><button onClick="{{ closeSheet }}" style="border:none;background:#1c1917;color:#fafaf9;border-radius:10px;font:600 13px 'Instrument Sans';min-height:40px;padding:0 14px">Terminé</button></div>
+<div style="flex:1;overflow:auto;padding:0 0 20px">
+<sc-for list="{{ sheetGroups }}" as="g" hint-placeholder-count="4">
+<div style="padding:14px 22px 4px;font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.06em;text-transform:uppercase">{{ g.title }}</div>
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="1">
+<button onClick="{{ it.toggle }}" style="width:100%;border:none;background:none;display:grid;grid-template-columns:10px 1fr 26px;gap:12px;align-items:center;padding:10px 20px 10px 22px;text-align:left;color:#1c1917" style-hover="background:#f5f5f4">
+<span style="width:8px;height:8px;border-radius:50%;background:{{ it.color }}"></span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font:600 14px 'Instrument Sans'">{{ it.name }}</span><span style="font:400 12px/1.35 'Instrument Sans';color:#78716c">{{ it.ex }} · {{ it.unit }}</span></span>
+<span style="width:24px;height:24px;border-radius:7px;border:1.5px solid {{ it.checkBorder }};background:{{ it.checkBg }};color:#fff;display:grid;place-items:center;font:700 13px 'Instrument Sans';box-sizing:border-box">{{ it.mark }}</span>
+</button>
+</sc-for>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div></div>
+</div>
+
+<div class="dv-opt" id="5d">
+<div class="dv-olabel"><a class="dv-oid" href="#5d">5d</a>Mes données — 100 % local, effacement des données</div>
+<div style="width:360px;height:760px;border-radius:48px;background:#1c1917;padding:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(28,25,23,.18)">
+<div style="position:relative;width:100%;min-height:740px;height:100%;border-radius:38px;overflow:hidden;background:#fafaf9;display:flex;flex-direction:column;color:#1c1917;font-family:'Instrument Sans',sans-serif">
+<div style="display:flex;justify-content:space-between;font:600 13px 'Instrument Sans';padding:16px 26px 0"><span>{{ clock }}</span><span style="color:#a8a29e">●●●</span></div>
+<div style="flex:1;display:flex;flex-direction:column;min-height:0">
+<div style="padding:18px 20px 14px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #e7e5e4"><a href="#5e"  style="text-decoration:none;align-self:flex-start;border:none;background:none;font:500 15px 'Instrument Sans';color:#57534e;min-height:44px;padding:0 6px">‹ Mes partages</a><span style="font:400 32px/1.05 'Instrument Serif';padding-left:6px">Mes données</span></div><div style="flex:1;display:flex;flex-direction:column;gap:20px;padding:16px 16px calc(24px + env(safe-area-inset-bottom))"><div style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px"><span style="font:600 15px 'Instrument Sans'">Stockées uniquement sur cet appareil</span><span style="font:400 13px/1.5 'Instrument Sans';color:#57534e;text-wrap:pretty">Aucun compte, aucun serveur, aucune analyse ni publicité. Vos données ne quittent le téléphone que si vous décidez de les partager.</span></div><a href="consonote/confidentialite.html" target="_blank" rel="noopener" style="align-self:flex-start;padding:0 6px;font:500 13px 'Instrument Sans';color:#57534e;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center">Politique de confidentialité</a><div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid #e7e5e4;padding-top:16px"><button style="height:48px;border:1px solid #e7c4c0;border-radius:12px;background:#fff;color:#a3332a;font:600 14px 'Instrument Sans'">Effacer toutes mes données</button></div></div>
+</div>
+</div></div>
+</div>
+
+<div class="dv-opt" id="5e">
+<div class="dv-olabel"><a class="dv-oid" href="#5e">5e</a>Mes partages — choisir un destinataire, contenu à envoyer, envoi par e-mail</div>
+<div style="width:360px;min-height:760px;height:auto;border-radius:48px;background:#1c1917;padding:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(28,25,23,.18)">
+<div style="position:relative;width:100%;min-height:740px;height:auto;border-radius:38px;overflow:hidden;background:#fafaf9;display:flex;flex-direction:column;color:#1c1917;font-family:'Instrument Sans',sans-serif">
+<div style="display:flex;justify-content:space-between;font:600 13px 'Instrument Sans';padding:16px 26px 0"><span>{{ clock }}</span><span style="color:#a8a29e">●●●</span></div>
+<div style="flex:1;display:flex;flex-direction:column;min-height:0">
+<div style="padding:18px 20px 14px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #e7e5e4"><a href="#5a"  style="text-decoration:none;align-self:flex-start;border:none;background:none;font:500 15px 'Instrument Sans';color:#57534e;min-height:44px;padding:0 6px">‹ Aujourd'hui</a><span style="font:400 32px/1.05 'Instrument Serif';padding-left:6px">Mes partages</span></div><div style="flex:1;display:flex;flex-direction:column;gap:22px;padding:16px 16px calc(40px + env(safe-area-inset-bottom))"><div style="display:flex;flex-direction:column;gap:10px"><span style="font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.08em;text-transform:uppercase;padding-left:6px">Destinataire</span><div role="radiogroup" aria-label="Destinataire" style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;overflow:hidden"><div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:1px solid #f0efed"><button role="radio" aria-checked="true" style="border:none;background:none;display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;padding:12px 8px 12px 14px;text-align:left;color:#1c1917;min-width:0"><span style="width:22px;height:22px;border-radius:50%;border:1.5px solid #1c1917;display:grid;place-items:center;box-sizing:border-box"><span style="width:12px;height:12px;border-radius:50%;background:#1c1917"></span></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:600 15px 'Instrument Sans';overflow-wrap:anywhere">Dr Martin</span><span style="font:400 13px/1.35 'Instrument Sans';color:#78716c;overflow-wrap:anywhere">Médecin généraliste · cabinet.martin@exemple.fr</span></span></button><button aria-label="Modifier Dr Martin" style="border:none;background:none;min-height:44px;padding:0 8px;font:500 13px 'Instrument Sans';color:#78716c;text-decoration:underline;text-underline-offset:3px">Modifier</button><button aria-label="Retirer Dr Martin" style="border:none;background:none;min-height:44px;padding:0 14px;font:500 13px 'Instrument Sans';color:#78716c;text-decoration:underline;text-underline-offset:3px">Retirer</button></div><div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:1px solid #f0efed"><button role="radio" aria-checked="false" style="border:none;background:none;display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;padding:12px 8px 12px 14px;text-align:left;color:#1c1917;min-width:0"><span style="width:22px;height:22px;border-radius:50%;border:1.5px solid #d6d3d1;display:grid;place-items:center;box-sizing:border-box"><span style="width:12px;height:12px;border-radius:50%;background:transparent"></span></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:600 15px 'Instrument Sans';overflow-wrap:anywhere">Dr Durand</span><span style="font:400 13px/1.35 'Instrument Sans';color:#78716c;overflow-wrap:anywhere">Addictologue · s.durand@exemple.fr</span></span></button><button aria-label="Modifier Dr Durand" style="border:none;background:none;min-height:44px;padding:0 8px;font:500 13px 'Instrument Sans';color:#78716c;text-decoration:underline;text-underline-offset:3px">Modifier</button><button aria-label="Retirer Dr Durand" style="border:none;background:none;min-height:44px;padding:0 14px;font:500 13px 'Instrument Sans';color:#78716c;text-decoration:underline;text-underline-offset:3px">Retirer</button></div></div><a href="#5f"  aria-expanded="false" style="text-decoration:none;height:48px;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;font:600 14px 'Instrument Sans';display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 14px;text-align:center">+ Ajouter un destinataire</a></div><div style="display:flex;flex-direction:column;gap:10px"><span style="font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.08em;text-transform:uppercase;padding-left:6px">Contenu à envoyer</span><div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Période</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f0efed;border-radius:12px;padding:4px" role="radiogroup"><button role="radio" aria-checked="true" style="height:38px;border:none;border-radius:9px;background:#1c1917;color:#fafaf9;font:600 13px 'Instrument Sans'">7 jours</button><button role="radio" aria-checked="false" style="height:38px;border:none;border-radius:9px;background:transparent;color:#44403c;font:600 13px 'Instrument Sans'">30 jours</button><button role="radio" aria-checked="false" style="height:38px;border:none;border-radius:9px;background:transparent;color:#44403c;font:600 13px 'Instrument Sans'">Tout</button></div></div><div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Format</span><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:#f0efed;border-radius:12px;padding:4px" role="radiogroup"><button role="radio" aria-checked="true" style="height:38px;border:none;border-radius:9px;background:#1c1917;color:#fafaf9;font:600 13px 'Instrument Sans'">Résumé</button><button role="radio" aria-checked="false" style="height:38px;border:none;border-radius:9px;background:transparent;color:#44403c;font:600 13px 'Instrument Sans'">Tableau CSV</button></div></div><div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Aperçu · 86 entrées · 3 suivi(s)</span><pre style="margin:0;max-height:150px;overflow:hidden;background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:12px;font:400 11px/1.5 'IBM Plex Mono';color:#44403c;white-space:pre-wrap;word-break:break-word">Taddia — résumé
+Période : 21/11/2026 au 27/11/2026
+
+• Tabac : 57 cigarettes (moy. 8,1 / jour)
+• Alcool : 11 verre standards (moy. 1,6 / jour)
+• Caféine : 18 tasses (moy. 2,6 / jour)
+
+Données auto-déclarées, exportées à l’initiative de l’utilisateur.</pre></div></div><div style="display:flex;flex-direction:column;gap:10px"><button style="height:52px;border:none;border-radius:14px;background:#1c1917;color:#fafaf9;font:600 15px 'Instrument Sans';padding:0 16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Envoyer à Dr Martin</button><span style="font:400 12px/1.45 'Instrument Sans';color:#78716c;padding:0 6px;text-wrap:pretty">Votre application Mail s’ouvre avec le message prêt à envoyer. Rien n’est envoyé tant que vous n’avez pas touché « Envoyer » dans Mail.</span><button style="height:48px;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;font:600 14px 'Instrument Sans';display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 14px;text-align:center;height:48px">Partager via une autre application…</button><span style="font:400 12px/1.45 'Instrument Sans';color:#78716c;padding:0 6px;text-wrap:pretty">Un e-mail ordinaire n’est pas chiffré. Si votre praticien utilise une messagerie sécurisée de santé, privilégiez-la. Aucune copie n'est conservée ailleurs que sur votre appareil.</span></div><div style="display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid #e7e5e4;padding-top:8px"><a href="#5d"  style="border:none;background:none;padding:0 6px;min-height:44px;font:500 13px 'Instrument Sans';color:#57534e;text-decoration:underline;text-underline-offset:3px">Gérer mes données</a><a href="consonote/confidentialite.html" target="_blank" rel="noopener" style="padding:0 6px;font:500 13px 'Instrument Sans';color:#57534e;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center">Politique de confidentialité</a></div></div>
+</div>
+</div></div>
+</div>
+
+<div class="dv-opt" id="5f">
+<div class="dv-olabel"><a class="dv-oid" href="#5f">5f</a>Mes partages — ajouter un destinataire : depuis le répertoire (fiche contact) ou saisie libre</div>
+<div style="width:360px;min-height:760px;height:auto;border-radius:48px;background:#1c1917;padding:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(28,25,23,.18)">
+<div style="position:relative;width:100%;min-height:740px;height:auto;border-radius:38px;overflow:hidden;background:#fafaf9;display:flex;flex-direction:column;color:#1c1917;font-family:'Instrument Sans',sans-serif">
+<div style="display:flex;justify-content:space-between;font:600 13px 'Instrument Sans';padding:16px 26px 0"><span>{{ clock }}</span><span style="color:#a8a29e">●●●</span></div>
+<div style="flex:1;display:flex;flex-direction:column;min-height:0">
+<div style="padding:18px 20px 14px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #e7e5e4"><a href="#5a"  style="text-decoration:none;align-self:flex-start;border:none;background:none;font:500 15px 'Instrument Sans';color:#57534e;min-height:44px;padding:0 6px">‹ Aujourd'hui</a><span style="font:400 32px/1.05 'Instrument Serif';padding-left:6px">Mes partages</span></div><div style="flex:1;display:flex;flex-direction:column;gap:22px;padding:16px 16px calc(40px + env(safe-area-inset-bottom))"><div style="display:flex;flex-direction:column;gap:10px"><span style="font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.08em;text-transform:uppercase;padding-left:6px">Destinataire</span><div role="radiogroup" aria-label="Destinataire" style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;overflow:hidden"><div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:1px solid #f0efed"><button role="radio" aria-checked="true" style="border:none;background:none;display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;padding:12px 8px 12px 14px;text-align:left;color:#1c1917;min-width:0"><span style="width:22px;height:22px;border-radius:50%;border:1.5px solid #1c1917;display:grid;place-items:center;box-sizing:border-box"><span style="width:12px;height:12px;border-radius:50%;background:#1c1917"></span></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:600 15px 'Instrument Sans';overflow-wrap:anywhere">Dr Martin</span><span style="font:400 13px/1.35 'Instrument Sans';color:#78716c;overflow-wrap:anywhere">Médecin généraliste · cabinet.martin@exemple.fr</span></span></button><button aria-label="Modifier Dr Martin" style="border:none;background:none;min-height:44px;padding:0 8px;font:500 13px 'Instrument Sans';color:#78716c;text-decoration:underline;text-underline-offset:3px">Modifier</button><button aria-label="Retirer Dr Martin" style="border:none;background:none;min-height:44px;padding:0 14px;font:500 13px 'Instrument Sans';color:#78716c;text-decoration:underline;text-underline-offset:3px">Retirer</button></div><div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:1px solid #f0efed"><button role="radio" aria-checked="false" style="border:none;background:none;display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;padding:12px 8px 12px 14px;text-align:left;color:#1c1917;min-width:0"><span style="width:22px;height:22px;border-radius:50%;border:1.5px solid #d6d3d1;display:grid;place-items:center;box-sizing:border-box"><span style="width:12px;height:12px;border-radius:50%;background:transparent"></span></span><span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:600 15px 'Instrument Sans';overflow-wrap:anywhere">Dr Durand</span><span style="font:400 13px/1.35 'Instrument Sans';color:#78716c;overflow-wrap:anywhere">Addictologue · s.durand@exemple.fr</span></span></button><button aria-label="Modifier Dr Durand" style="border:none;background:none;min-height:44px;padding:0 8px;font:500 13px 'Instrument Sans';color:#78716c;text-decoration:underline;text-underline-offset:3px">Modifier</button><button aria-label="Retirer Dr Durand" style="border:none;background:none;min-height:44px;padding:0 14px;font:500 13px 'Instrument Sans';color:#78716c;text-decoration:underline;text-underline-offset:3px">Retirer</button></div></div><a href="#5e"  aria-expanded="true" style="text-decoration:none;height:48px;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;font:600 14px 'Instrument Sans';display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 14px;text-align:center">Fermer</a><div style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px"><span style="font:600 15px 'Instrument Sans'">Ajouter un destinataire</span><div style="display:flex;flex-direction:column;gap:8px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Depuis mon répertoire</span><label style="height:48px;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;font:600 14px 'Instrument Sans';display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 14px;text-align:center;cursor:pointer">Importer une fiche contact (.vcf)<input type="file" accept=".vcf,text/vcard,text/x-vcard,text/directory" style="display:none"></label><span style="font:400 12px/1.45 'Instrument Sans';color:#78716c;padding:0 6px;text-wrap:pretty">Une application web ne peut pas lire directement le répertoire de l'iPhone. Pour importer une fiche : dans Contacts, ouvrez-la, touchez « Partager le contact », puis « Enregistrer dans Fichiers ». Choisissez ensuite ce fichier ici.</span></div><div style="display:flex;flex-direction:column;gap:10px;border-top:1px solid #f0efed;padding-top:12px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Ou saisir moi-même</span><label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Nom</span><input type="text" value="Dr Leroy" placeholder="Dr Martin" maxlength="120" autocomplete="off" autocapitalize="words" enterkeyhint="next" style="height:48px;width:100%;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;padding:0 14px;font:400 16px 'Instrument Sans';-webkit-appearance:none;appearance:none"></label><label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Adresse e-mail</span><input type="email" value="" placeholder="cabinet@exemple.fr" maxlength="120" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="done" style="height:48px;width:100%;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;padding:0 14px;font:400 16px 'Instrument Sans';-webkit-appearance:none;appearance:none"></label><label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Profession ou spécialité (facultatif)</span><input type="text" value="Cardiologue" placeholder="Médecin généraliste, addictologue…" maxlength="120" autocomplete="off" enterkeyhint="done" style="height:48px;width:100%;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;padding:0 14px;font:400 16px 'Instrument Sans';-webkit-appearance:none;appearance:none"></label><button style="height:48px;border:none;border-radius:12px;background:#1c1917;color:#fafaf9;font:600 14px 'Instrument Sans'">Enregistrer le destinataire</button></div></div></div><div style="display:flex;flex-direction:column;gap:10px"><span style="font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.08em;text-transform:uppercase;padding-left:6px">Contenu à envoyer</span><div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Période</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#f0efed;border-radius:12px;padding:4px" role="radiogroup"><button role="radio" aria-checked="true" style="height:38px;border:none;border-radius:9px;background:#1c1917;color:#fafaf9;font:600 13px 'Instrument Sans'">7 jours</button><button role="radio" aria-checked="false" style="height:38px;border:none;border-radius:9px;background:transparent;color:#44403c;font:600 13px 'Instrument Sans'">30 jours</button><button role="radio" aria-checked="false" style="height:38px;border:none;border-radius:9px;background:transparent;color:#44403c;font:600 13px 'Instrument Sans'">Tout</button></div></div><div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Format</span><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:4px;background:#f0efed;border-radius:12px;padding:4px" role="radiogroup"><button role="radio" aria-checked="true" style="height:38px;border:none;border-radius:9px;background:#1c1917;color:#fafaf9;font:600 13px 'Instrument Sans'">Résumé</button><button role="radio" aria-checked="false" style="height:38px;border:none;border-radius:9px;background:transparent;color:#44403c;font:600 13px 'Instrument Sans'">Tableau CSV</button></div></div><div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px 'Instrument Sans';color:#57534e;padding-left:6px">Aperçu · 86 entrées · 3 suivi(s)</span><pre style="margin:0;max-height:150px;overflow:hidden;background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:12px;font:400 11px/1.5 'IBM Plex Mono';color:#44403c;white-space:pre-wrap;word-break:break-word">Taddia — résumé
+Période : 21/11/2026 au 27/11/2026
+
+• Tabac : 57 cigarettes (moy. 8,1 / jour)
+• Alcool : 11 verre standards (moy. 1,6 / jour)
+• Caféine : 18 tasses (moy. 2,6 / jour)
+
+Données auto-déclarées, exportées à l’initiative de l’utilisateur.</pre></div></div><div style="display:flex;flex-direction:column;gap:10px"><button style="height:52px;border:none;border-radius:14px;background:#1c1917;color:#fafaf9;font:600 15px 'Instrument Sans';padding:0 16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Envoyer à Dr Martin</button><span style="font:400 12px/1.45 'Instrument Sans';color:#78716c;padding:0 6px;text-wrap:pretty">Votre application Mail s’ouvre avec le message prêt à envoyer. Rien n’est envoyé tant que vous n’avez pas touché « Envoyer » dans Mail.</span><button style="height:48px;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;font:600 14px 'Instrument Sans';display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 14px;text-align:center;height:48px">Partager via une autre application…</button><span style="font:400 12px/1.45 'Instrument Sans';color:#78716c;padding:0 6px;text-wrap:pretty">Un e-mail ordinaire n’est pas chiffré. Si votre praticien utilise une messagerie sécurisée de santé, privilégiez-la. Aucune copie n'est conservée ailleurs que sur votre appareil.</span></div><div style="display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid #e7e5e4;padding-top:8px"><a href="#5d"  style="border:none;background:none;padding:0 6px;min-height:44px;font:500 13px 'Instrument Sans';color:#57534e;text-decoration:underline;text-underline-offset:3px">Gérer mes données</a><a href="consonote/confidentialite.html" target="_blank" rel="noopener" style="padding:0 6px;font:500 13px 'Instrument Sans';color:#57534e;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center">Politique de confidentialité</a></div></div>
+</div>
+</div></div>
+</div>
+
+<div class="dv-opt" id="5c">
+<div class="dv-olabel"><a class="dv-oid" href="#5c">5c</a>Widgets écran d'accueil — uniquement les addictions suivies, « + » et « − » directs</div>
+<div style="width:380px;border-radius:40px;background:#c9c3ba;padding:22px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+<div style="display:flex;gap:22px;align-items:flex-start">
+<div style="display:flex;flex-direction:column;gap:6px;align-items:center">
+<div style="width:158px;height:158px;border-radius:24px;background:#fafaf9;box-shadow:0 6px 20px rgba(28,25,23,.12);padding:8px;box-sizing:border-box;display:grid;grid-template-columns:{{ wSmallCols }};grid-auto-rows:1fr;gap:6px;color:#1c1917">
+<sc-for list="{{ wSmall }}" as="t" hint-placeholder-count="2"><div style="border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #ece9e5;display:flex;flex-direction:column;justify-content:space-between;padding:7px 7px 8px 9px;min-width:0;color:#1c1917"><span style="display:flex;justify-content:space-between;width:100%;align-items:center;gap:3px"><span style="flex:none;width:8px;height:8px;border-radius:50%;background:{{ t.color }}"></span><span style="display:flex;gap:3px"><button onClick="{{ t.remove }}" aria-label="Retirer la dernière prise" style="width:22px;height:22px;border:1px solid {{ t.minusBorder }};border-radius:7px;background:#fff;color:{{ t.minusColor }};font:500 15px/1 'Instrument Sans'" style-active="transform:scale(.9)">−</button><button onClick="{{ t.add }}" aria-label="Ajouter" style="width:22px;height:22px;border:none;border-radius:7px;background:#1c1917;color:#fafaf9;font:400 15px/1 'Instrument Sans'" style-active="transform:scale(.9)">+</button></span></span><span style="display:flex;flex-direction:column;gap:1px;min-width:0;width:100%"><span style="font:600 20px/1 'IBM Plex Mono'">{{ t.count }}</span><span style="font:500 10px 'Instrument Sans';color:#57534e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.name }}</span></span></div></sc-for>
+<sc-if value="{{ wNone }}" hint-placeholder-val="{{ false }}"><span style="grid-column:1 / -1;align-self:center;text-align:center;font:400 12px 'Instrument Sans';color:#78716c">Choisissez vos suivis dans l'app</span></sc-if>
+</div>
+<span style="font:500 11px 'Instrument Sans';color:#3a3632">Petit</span>
+</div>
+<span style="font:12px/1.45 system-ui;color:#3a3632;text-wrap:pretty;padding-top:6px">« + » ajoute une prise avec l'heure, « − » retire la dernière en cas d'erreur, sans ouvrir l'app. Affiche les 4 premiers suivis.</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;align-items:center">
+<div style="width:336px;height:158px;border-radius:24px;background:#fafaf9;box-shadow:0 6px 20px rgba(28,25,23,.12);padding:12px 12px 10px 14px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;color:#1c1917">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:2px"><span style="font:400 17px 'Instrument Serif'">Aujourd'hui</span><sc-if value="{{ wMore4 }}" hint-placeholder-val="{{ false }}"><span style="font:400 10px 'Instrument Sans';color:#78716c">{{ wMore4Txt }}</span></sc-if></div>
+<sc-for list="{{ wMedium }}" as="t" hint-placeholder-count="2"><div style="flex:1;display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;border-top:1px solid #f0efed;min-height:0"><span style="width:8px;height:8px;border-radius:50%;background:{{ t.color }}"></span><span style="font:500 13px 'Instrument Sans';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.name }}</span><span style="display:flex;align-items:center;gap:6px"><button onClick="{{ t.remove }}" aria-label="Retirer la dernière prise" style="width:30px;height:24px;border:1px solid {{ t.minusBorder }};border-radius:7px;background:#fff;color:{{ t.minusColor }};font:500 16px/1 'Instrument Sans'" style-active="transform:scale(.9)">−</button><span style="min-width:20px;text-align:center;font:600 15px 'IBM Plex Mono'">{{ t.count }}</span><button onClick="{{ t.add }}" aria-label="Ajouter" style="width:34px;height:24px;border:none;border-radius:7px;background:#1c1917;color:#fafaf9;font:400 16px/1 'Instrument Sans'" style-active="transform:scale(.9)">+</button></span></div></sc-for>
+<sc-if value="{{ wNone }}" hint-placeholder-val="{{ false }}"><span style="flex:1;display:grid;place-items:center;font:400 12px 'Instrument Sans';color:#78716c">Choisissez vos suivis dans l'app</span></sc-if>
+</div>
+<span style="font:500 11px 'Instrument Sans';color:#3a3632">Moyen</span>
+</div>
+<div style="display:flex;flex-direction:column;gap:6px;align-items:center">
+<div style="width:336px;height:352px;border-radius:24px;background:#fafaf9;box-shadow:0 6px 20px rgba(28,25,23,.12);padding:14px 14px 12px 16px;box-sizing:border-box;display:flex;flex-direction:column;gap:2px;color:#1c1917">
+<div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:4px"><span style="font:400 20px 'Instrument Serif'">Aujourd'hui</span><span style="font:400 11px 'Instrument Sans';color:#78716c;text-transform:capitalize">{{ dateLabel }}</span></div>
+<sc-for list="{{ wLarge }}" as="t" hint-placeholder-count="2"><div style="height:36px;display:grid;grid-template-columns:10px 1fr auto;gap:8px;align-items:center;border-top:1px solid #f0efed"><span style="width:8px;height:8px;border-radius:50%;background:{{ t.color }}"></span><span style="font:500 13px 'Instrument Sans';overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.name }}</span><span style="display:flex;align-items:center;gap:6px"><button onClick="{{ t.remove }}" aria-label="Retirer la dernière prise" style="width:34px;height:28px;border:1px solid {{ t.minusBorder }};border-radius:7px;background:#fff;color:{{ t.minusColor }};font:500 17px/1 'Instrument Sans'" style-active="transform:scale(.9)">−</button><span style="min-width:20px;text-align:center;font:600 15px 'IBM Plex Mono'">{{ t.count }}</span><button onClick="{{ t.add }}" aria-label="Ajouter" style="width:38px;height:28px;border:none;border-radius:8px;background:#1c1917;color:#fafaf9;font:400 17px/1 'Instrument Sans'" style-active="transform:scale(.9)">+</button></span></div></sc-for>
+<sc-if value="{{ wMore6 }}" hint-placeholder-val="{{ false }}"><span style="font:400 10px 'Instrument Sans';color:#78716c;padding-top:2px">{{ wMore6Txt }}</span></sc-if>
+<div style="flex:1"></div>
+<div style="border-top:1px solid #e7e5e4;padding-top:8px;display:flex;flex-direction:column;gap:5px">
+<div style="display:grid;grid-template-columns:70px 1fr;gap:8px"><span style="font:600 9px 'Instrument Sans';color:#78716c;letter-spacing:.08em;text-transform:uppercase">7 jours</span><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px"><sc-for list="{{ weekDays }}" as="d" hint-placeholder-count="7"><span style="text-align:center;font:400 9px 'Instrument Sans';font-weight:{{ d.fw }};color:{{ d.color }}">{{ d.label }}</span></sc-for></div></div>
+<sc-for list="{{ wTrend }}" as="r" hint-placeholder-count="2"><div style="display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:end"><span style="font:500 10px 'Instrument Sans';color:#57534e;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ r.name }}</span><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;align-items:end;height:14px"><sc-for list="{{ r.bars }}" as="b" hint-placeholder-count="7"><div style="height:{{ b.h }};max-height:14px;background:{{ b.bg }};opacity:{{ b.op }};border-radius:1px"></div></sc-for></div></div></sc-for>
+</div>
+</div>
+<span style="font:500 11px 'Instrument Sans';color:#3a3632">Grand · avec tendance 7 jours</span>
+</div>
+</div>
+</div>
+
+<div class="dv-opt" id="5g">
+<div class="dv-olabel"><a class="dv-oid" href="#5g">5g</a>Écran verrouillé — saisie rapide : « + » = un tap, « − » corrige une erreur</div>
+<div style="width:360px;height:760px;border-radius:48px;background:#1c1917;padding:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(28,25,23,.18)">
+<div style="position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:linear-gradient(165deg,#3b4a5a 0%,#5b6b66 45%,#8c7a63 100%);display:flex;flex-direction:column;align-items:center;color:#fff;font-family:'Instrument Sans',sans-serif">
+<div style="padding-top:62px;font:500 15px 'Instrument Sans';opacity:.9;text-transform:capitalize">{{ dateLabel }}</div>
+<div style="padding-top:6px;min-height:30px"><sc-for list="{{ wLock1 }}" as="t" hint-placeholder-count="1"><span style="display:flex;align-items:center;gap:8px;font:500 13px 'Instrument Sans';color:#fff"><button onClick="{{ t.remove }}" aria-label="Retirer la dernière prise" style="min-width:34px;height:24px;border-radius:12px;border:1px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:500 12px 'Instrument Sans'">−1</button><span>{{ t.name }} {{ t.count }} · {{ t.last }}</span></span></sc-for></div>
+<div style="font:400 96px/1 'Instrument Sans';letter-spacing:-.02em;padding-top:2px">{{ clock }}</div>
+<div style="display:flex;gap:16px;padding-top:30px"><sc-for list="{{ wLock }}" as="t" hint-placeholder-count="3"><div style="position:relative;width:62px;display:flex;flex-direction:column;align-items:center;gap:3px"><button onClick="{{ t.add }}" aria-label="Ajouter" style="width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.16);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px" style-active="transform:scale(.93)"><span style="font:600 20px/1 'IBM Plex Mono'">{{ t.count }}</span><span style="font:500 9px 'Instrument Sans';opacity:.85">+ 1</span></button><button onClick="{{ t.remove }}" aria-label="Retirer la dernière prise" style="position:absolute;top:-4px;right:-4px;width:24px;height:24px;border-radius:50%;border:none;background:rgba(0,0,0,.55);color:#fff;font:500 15px/1 'Instrument Sans'">−</button><span style="font:500 10px 'Instrument Sans';color:rgba(255,255,255,.9);max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ t.name }}</span></div></sc-for></div>
+<div style="margin-top:22px;width:300px;border-radius:18px;background:rgba(255,255,255,.14);padding:10px 14px;box-sizing:border-box"><div style="font:600 10px 'Instrument Sans';letter-spacing:.08em;text-transform:uppercase;opacity:.8;padding-bottom:4px">Aujourd'hui</div><sc-for list="{{ wLock2 }}" as="t" hint-placeholder-count="2"><div style="display:grid;grid-template-columns:8px 1fr auto;gap:8px;align-items:center;padding:3px 0"><span style="width:8px;height:8px;border-radius:50%;background:{{ t.color }}"></span><span style="font:500 12px 'Instrument Sans';color:#fff">{{ t.name }}</span><span style="display:flex;align-items:center;gap:6px"><button onClick="{{ t.remove }}" aria-label="Retirer la dernière prise" style="width:26px;height:22px;border-radius:6px;border:none;background:rgba(255,255,255,.18);color:#fff;font:500 14px/1 'Instrument Sans'">−</button><b style="min-width:16px;text-align:center;font:600 13px 'IBM Plex Mono';color:#fff">{{ t.count }}</b><button onClick="{{ t.add }}" aria-label="Ajouter" style="width:26px;height:22px;border-radius:6px;border:none;background:#fff;color:#1c1917;font:500 14px/1 'Instrument Sans'">+</button></span></div></sc-for></div>
+<div style="flex:1"></div>
+<div style="padding:0 30px 28px;font:400 11px/1.4 'Instrument Sans';text-align:center;opacity:.8;text-wrap:pretty">Trois formats : circulaire (un par suivi), rectangulaire (résumé de deux suivis) et ligne de texte au-dessus de l'heure.</div>
+</div></div>
+</div>
+
+<div class="dv-opt" id="5b">
+<div class="dv-olabel"><a class="dv-oid" href="#5b">5b</a>Parcours : 1. choisir ses addictions → 2. saisie limitée à cette sélection</div>
+<div style="width:360px;height:760px;border-radius:48px;background:#1c1917;padding:10px;box-sizing:border-box;box-shadow:0 20px 50px rgba(28,25,23,.18)">
+<div style="position:relative;width:100%;height:100%;border-radius:38px;overflow:hidden;background:#fafaf9;display:flex;flex-direction:column;color:#1c1917;font-family:'Instrument Sans',sans-serif">
+<div style="display:flex;justify-content:space-between;font:600 13px 'Instrument Sans';padding:16px 26px 0"><span>{{ clock }}</span><span style="color:#a8a29e">●●●</span></div>
+<sc-if value="{{ v5Menu }}" hint-placeholder-val="{{ true }}">
+<div style="padding:18px 22px 14px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid #e7e5e4">
+<span style="font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.08em;text-transform:uppercase">Taddia · Un jour après l’autre</span>
+<span style="font:400 30px/1.08 'Instrument Serif';text-wrap:pretty">Que souhaitez-vous suivre ?</span>
+<span style="font:400 13px/1.4 'Instrument Sans';color:#57534e;text-wrap:pretty">Seules les addictions cochées apparaîtront à la saisie. Modifiable à tout moment.</span>
+<span style="align-self:flex-start;font:500 11px 'Instrument Sans';color:#44403c;background:#f0efed;border-radius:6px;padding:4px 8px">Liste issue du DSM-5</span>
+</div>
+<div style="flex:1;overflow:auto;padding:0 0 16px">
+<sc-for list="{{ sheetGroups }}" as="g" hint-placeholder-count="4">
+<div style="padding:14px 22px 4px;font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.06em;text-transform:uppercase">{{ g.title }}</div>
+<sc-for list="{{ g.items }}" as="it" hint-placeholder-count="1">
+<button onClick="{{ it.toggle }}" style="width:100%;border:none;background:none;display:grid;grid-template-columns:10px 1fr 26px;gap:12px;align-items:center;padding:10px 20px 10px 22px;text-align:left;color:#1c1917" style-hover="background:#f5f5f4">
+<span style="width:8px;height:8px;border-radius:50%;background:{{ it.color }}"></span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font:600 14px 'Instrument Sans'">{{ it.name }}</span><span style="font:400 12px/1.35 'Instrument Sans';color:#78716c">{{ it.ex }} · {{ it.unit }}</span></span>
+<span style="width:24px;height:24px;border-radius:7px;border:1.5px solid {{ it.checkBorder }};background:{{ it.checkBg }};color:#fff;display:grid;place-items:center;font:700 13px 'Instrument Sans';box-sizing:border-box">{{ it.mark }}</span>
+</button>
+</sc-for>
+</sc-for>
+<p style="margin:16px 22px 0;font:400 11px/1.45 'Instrument Sans';color:#78716c;text-wrap:pretty">Classification selon le DSM-5 (APA, 2013) : 10 classes de substances et le jeu d'argent pathologique, seule addiction comportementale reconnue. Outil d'auto-observation, sans valeur diagnostique.</p>
+</div>
+<div style="padding:12px 16px 22px;border-top:1px solid #e7e5e4;background:#fafaf9">
+<button onClick="{{ v5Go }}" style="width:100%;height:54px;border:none;border-radius:14px;background:{{ v5BtnBg }};color:#fafaf9;font:600 15px 'Instrument Sans'" style-active="transform:scale(.98)">{{ v5BtnLabel }}</button>
+</div>
+</sc-if>
+<sc-if value="{{ v5Saisie }}" hint-placeholder-val="{{ false }}">
+<div style="padding:18px 20px 14px 22px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #e7e5e4">
+<div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 12px 'Instrument Sans';color:#78716c;text-transform:capitalize">{{ dateLabel }}</span><span style="font:400 34px/1.05 'Instrument Serif'">Aujourd'hui</span></div>
+<button onClick="{{ v5Edit }}" style="flex:none;white-space:nowrap;border:1px solid #d6d3d1;background:#fff;color:#1c1917;border-radius:10px;font:600 13px 'Instrument Sans';min-height:40px;padding:0 12px" style-hover="background:#f5f5f4">Mes suivis · {{ trackedCount }}</button>
+</div>
+<div style="flex:1;overflow:auto;display:flex;flex-direction:column">
+<div style="display:grid;grid-template-columns:{{ tilesCols }};gap:8px;padding:14px 16px 6px">
+<sc-for list="{{ trackers }}" as="t" hint-placeholder-count="2">
+<button onClick="{{ t.add }}" style="height:{{ tileH }};border:1px solid #e7e5e4;border-radius:16px;background:#fff;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;padding:12px 14px;text-align:left;color:#1c1917;transition:transform .1s" style-hover="border-color:#a8a29e" style-active="transform:scale(.96);background:#f5f5f4">
+<span style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><span style="display:flex;align-items:center;gap:7px;font:600 13px/1.2 'Instrument Sans'"><span style="flex:none;width:8px;height:8px;border-radius:50%;background:{{ t.color }}"></span>{{ t.name }}</span><span style="flex:none;width:28px;height:28px;border-radius:8px;background:#1c1917;color:#fafaf9;display:grid;place-items:center;font:400 18px/1 'Instrument Sans'">+</span></span>
+<span style="display:flex;flex-direction:column;gap:2px"><span style="font:600 32px/1 'IBM Plex Mono'">{{ t.count }}</span><span style="font:400 11px 'Instrument Sans';color:#78716c">{{ t.last }}</span></span>
+</button>
+</sc-for>
+</div>
+<div style="padding:10px 22px 16px;display:flex;flex-direction:column">
+<span style="font:600 11px 'Instrument Sans';color:#78716c;letter-spacing:.08em;text-transform:uppercase;padding-bottom:4px">Journal du jour</span>
+<sc-for list="{{ journalTracked }}" as="e" hint-placeholder-count="3"><div style="display:grid;grid-template-columns:52px 10px 1fr;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f0efed"><span style="font:400 13px 'IBM Plex Mono';color:#57534e">{{ e.time }}</span><span style="width:8px;height:8px;border-radius:50%;background:{{ e.color }}"></span><span style="font:400 14px 'Instrument Sans'">{{ e.label }}</span></div></sc-for>
+<sc-if value="{{ noJournalTracked }}" hint-placeholder-val="{{ false }}"><span style="font:italic 400 18px 'Instrument Serif';color:#78716c;padding:10px 0">Rien de noté pour l'instant.</span></sc-if>
+</div>
+</div>
+<sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;left:16px;right:16px;bottom:22px;background:#1c1917;color:#fafaf9;border-radius:12px;padding:4px 8px 4px 14px;display:flex;justify-content:space-between;align-items:center;font:500 14px 'Instrument Sans'"><span>Noté · {{ toastText }}</span><button onClick="{{ undo }}" style="border:none;background:none;color:#fafaf9;font:600 14px 'Instrument Sans';min-height:44px;padding:0 8px;text-decoration:underline">Annuler</button></div></sc-if>
+</sc-if>
+</div></div>
+</div>
+</div>
+
+</div>
+<p class="dv-next">Ensuite : « permettre de corriger l'heure d'une entrée en la touchant » · « ajouter une dose (½, 1, 2) pour certaines substances » · « écran Historique par substance »</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { logs: [], toast: null, now: Date.now(), tracked: ['c', 'a'], sheet: false };
+  SUBS = [
+    { id: 'a', group: 'Alcool', name: 'Alcool', unit: 'verre standard', ex: 'Bière, vin, spiritueux', short: 'Verre', color: '#a5b4fc' },
+    { id: 'caf', group: 'Caféine', name: 'Caféine', unit: 'tasse', ex: 'Café, thé, boissons énergisantes', short: 'Caféine', color: '#e7c29a' },
+    { id: 'can', group: 'Cannabis', name: 'Cannabis', unit: 'prise', ex: 'Joint, résine, huile, comestible', short: 'Cannabis', color: '#b5d6a7' },
+    { id: 'pcp', group: 'Hallucinogènes', name: 'Phencyclidine (PCP)', unit: 'prise', ex: 'PCP, kétamine et apparentés', short: 'PCP', color: '#f4b6cf' },
+    { id: 'hal', group: 'Hallucinogènes', name: 'Autres hallucinogènes', unit: 'prise', ex: 'LSD, psilocybine, MDMA, mescaline', short: 'Hallucinogène', color: '#d3b8f0' },
+    { id: 'inh', group: 'Substances inhalées', name: 'Substances inhalées', unit: 'prise', ex: 'Solvants, colles, aérosols', short: 'Inhalation', color: '#a7d3ee' },
+    { id: 'opi', group: 'Opioïdes', name: 'Opioïdes', unit: 'prise', ex: 'Héroïne, morphine, codéine, tramadol', short: 'Opioïde', color: '#f4a9a0' },
+    { id: 'sed', group: 'Sédatifs, hypnotiques, anxiolytiques', name: 'Sédatifs, hypnotiques, anxiolytiques', unit: 'comprimé', ex: 'Benzodiazépines, somnifères', short: 'Comprimé', color: '#c3ccd6' },
+    { id: 'amp', group: 'Stimulants', name: 'Amphétamines', unit: 'prise', ex: 'Amphétamine, méthamphétamine', short: 'Amphétamine', color: '#f8c9a0' },
+    { id: 'coc', group: 'Stimulants', name: 'Cocaïne', unit: 'prise', ex: 'Cocaïne, crack', short: 'Cocaïne', color: '#9ed9d9' },
+    { id: 'sti', group: 'Stimulants', name: 'Autres stimulants', unit: 'prise', ex: 'Méthylphénidate, cathinones', short: 'Stimulant', color: '#f2dc9b' },
+    { id: 'c', group: 'Tabac', name: 'Tabac', unit: 'cigarette', ex: 'Cigarette, tabac à rouler, cigare', short: 'Cigarette', color: '#9fd8c8' },
+    { id: 'jeu', group: 'Jeux d’argent (addiction comportementale)', name: 'Jeux d’argent et de hasard', unit: 'session', ex: 'Paris sportifs, casino, poker, loterie, jeux en ligne', short: 'Session de jeu', color: '#f3b3d9' },
+    { id: 'aut', group: 'Autres substances (ou inconnues)', name: 'Autre / inconnue', unit: 'prise', ex: 'Toute substance non listée', short: 'Autre', color: '#d6cfc7' },
+  ];
+  toggleTrack(id) {
+    const tracked = this.state.tracked.includes(id) ? this.state.tracked.filter(x => x !== id) : [...this.state.tracked, id];
+    try { localStorage.setItem('conso-tracked-v1', JSON.stringify(tracked)); } catch (e) {}
+    this.setState({ tracked });
+  }
+  componentDidMount() {
+    let logs;
+    try { logs = JSON.parse(localStorage.getItem('conso-logs-v1')); } catch (e) {}
+    if (!Array.isArray(logs)) {
+      const d = new Date(); d.setHours(0, 0, 0, 0); const b = d.getTime(), h = 3600000;
+      logs = [[8.2,'c'],[10.5,'c'],[13.1,'c'],[15.6,'c']].map(([x, t]) => ({ t: b + x * h, k: t })).filter(l => l.t < Date.now());
+    }
+    let tracked; try { tracked = JSON.parse(localStorage.getItem('conso-tracked-v1')); } catch (e) {}
+    this.setState(Array.isArray(tracked) ? { logs, tracked } : { logs });
+    this.tick = setInterval(() => this.setState({ now: Date.now() }), 30000);
+  }
+  componentWillUnmount() { clearInterval(this.tick); clearTimeout(this.tt); }
+  save(logs) { try { localStorage.setItem('conso-logs-v1', JSON.stringify(logs)); } catch (e) {} }
+  add(k) {
+    const logs = [...this.state.logs, { t: Date.now(), k }];
+    this.save(logs);
+    clearTimeout(this.tt);
+    this.tt = setTimeout(() => this.setState({ toast: null }), 4000);
+    const s = this.SUBS.find(x => x.id === k);
+    const hm = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    this.setState({ logs, now: Date.now(), toast: `${s ? s.short : 'Prise'} · ${hm}` });
+  }
+  removeLast(k) {
+    const d = new Date(); d.setHours(0, 0, 0, 0);
+    const logs = this.state.logs.slice();
+    for (let i = logs.length - 1; i >= 0; i--) if (logs[i].k === k && logs[i].t >= d.getTime()) { logs.splice(i, 1); break; }
+    this.save(logs); clearTimeout(this.tt);
+    this.setState({ logs, toast: null });
+  }
+  shareNow(text, csv) {
+    const name = csv ? 'mes-suivis.csv' : 'mes-suivis.txt';
+    const type = csv ? 'text/csv' : 'text/plain';
+    try {
+      const file = new File([text], name, { type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Mes suivis' }).catch(() => {}); return; }
+      if (navigator.share) { navigator.share({ title: 'Mes suivis', text }).catch(() => {}); return; }
+    } catch (e) {}
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+  wipeAll() {
+    try { localStorage.removeItem('conso-logs-v1'); } catch (e) {}
+    clearTimeout(this.tt);
+    this.setState({ logs: [], toast: null, delAsk: false, wiped: true });
+    setTimeout(() => this.setState({ wiped: false }), 3000);
+  }
+  undo() {
+    const logs = this.state.logs.slice(0, -1);
+    this.save(logs); clearTimeout(this.tt);
+    this.setState({ logs, toast: null });
+  }
+  renderVals() {
+    const { logs, now, toast } = this.state;
+    const day = new Date(now); day.setHours(0, 0, 0, 0); const start = day.getTime();
+    const today = logs.filter(l => l.t >= start);
+    const cig = today.filter(l => l.k === 'c'), alc = today.filter(l => l.k === 'a');
+    const ago = (arr, none) => {
+      if (!arr.length) return none;
+      const m = Math.floor((now - arr[arr.length - 1].t) / 60000);
+      if (m < 1) return "à l'instant";
+      if (m < 60) return `il y a ${m} min`;
+      return `il y a ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
+    };
+    const pct = t => ((t - start) / 864000).toFixed(2) + '%';
+    const avg = 9;
+    let message;
+    if (!today.length) message = "Journée vierge pour l'instant. Notez simplement, sans jugement.";
+    else if (cig.length < avg) message = `Vous êtes sous votre moyenne de la semaine (${avg} cig.). Chaque entrée vous aide à y voir clair.`;
+    else message = "Merci de noter — être honnête avec soi, c'est déjà beaucoup.";
+    const hr = new Date(now).getHours();
+    const pastC = [11, 9, 8, 10, 7, 9], pastA = [0, 2, 1, 0, 4, 3];
+    const days = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+    const week = pastC.map((c, i) => {
+      const d = new Date(start - (6 - i) * 86400000);
+      return { c, a: pastA[i], label: days[d.getDay()], today: false };
+    }).concat([{ c: cig.length, a: alc.length, label: days[new Date(now).getDay()], today: true }]);
+    const max = Math.max(12, ...week.map(w => w.c));
+    return {
+      clock: new Date(now).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+      dateLabel: new Date(now).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' }),
+      greeting: hr < 12 ? 'Bonjour' : hr < 18 ? 'Bon après-midi' : 'Bonsoir',
+      message,
+      cigCount: cig.length, alcCount: alc.length,
+      cigLast: ago(cig, 'aucune aujourd’hui'), alcLast: ago(alc, 'aucun aujourd’hui'),
+      nowPct: pct(now),
+      dots: today.map(l => ({ left: pct(l.t), top: l.k === 'c' ? '20px' : '44px', color: l.k === 'c' ? '#e0953a' : '#9b3b45' })),
+      dotsMini: today.map(l => ({ left: pct(l.t), top: l.k === 'c' ? '11px' : '23px', color: l.k === 'c' ? '#e0953a' : '#9b3b45' })),
+      cigPad: String(cig.length).padStart(2, '0'), alcPad: String(alc.length).padStart(2, '0'),
+      cigWord: cig.length > 1 ? 'cigarettes' : 'cigarette', alcWord: alc.length > 1 ? 'verres' : 'verre',
+      cigFill: Math.min(100, cig.length / 20 * 100) + '%', alcFill: Math.min(100, alc.length / 10 * 100) + '%',
+      entries: today.slice().reverse().slice(0, 10).map(l => ({ time: new Date(l.t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), label: l.k === 'c' ? 'CIGARETTE' : 'VERRE STD', mark: l.k === 'c' ? 'C' : 'V' })),
+      hasEntries: today.length > 0, noEntries: today.length === 0,
+      hours: Array.from({ length: 24 }, (_, h) => { const e = today.filter(l => new Date(l.t).getHours() === h); return { h: String(h).padStart(2, '0'), cs: e.filter(l => l.k === 'c').map(() => ({})), as: e.filter(l => l.k === 'a').map(() => ({})), border: h === hr ? '#3d4a35' : 'transparent' }; }),
+      clockDots: today.map(l => ({ tf: `rotate(${((l.t - start) / 86400000 * 360).toFixed(1)}deg) translateY(${l.k === 'c' ? -112 : -90}px)`, color: l.k === 'c' ? '#e8553a' : '#2f5bd3' })),
+      handTf: `rotate(${((now - start) / 86400000 * 360).toFixed(1)}deg)`,
+      tubes: [{ label: 'Cigarettes', count: cig.length, color: '#f26b3a', fill: Math.min(100, cig.length / 20 * 100) + '%' }, { label: 'Verres', count: alc.length, color: '#3b8fd9', fill: Math.min(100, alc.length / 10 * 100) + '%' }],
+      counters: [{ label: 'CIGARETTES', last: ago(cig, '—').toUpperCase(), color: '#ff8a2a', digits: String(cig.length).padStart(2, '0').split('').map(d => ({ d })) }, { label: 'VERRES STD', last: ago(alc, '—').toUpperCase(), color: '#efe6cf', digits: String(alc.length).padStart(2, '0').split('').map(d => ({ d })) }],
+      ...(() => {
+        const aC = pastC.reduce((a, b) => a + b, 0) / 6, aA = pastA.reduce((a, b) => a + b, 0) / 6;
+        const f = n => n.toFixed(1).replace('.', ',');
+        const dl = (v, a) => { const d = v - a; return (d > 0 ? '+' : d < 0 ? '−' : '±') + f(Math.abs(d)); };
+        const mC = Math.max(12, ...week.map(w => w.c)), mA = Math.max(5, ...week.map(w => w.a));
+        return {
+          cigAvg: f(aC), alcAvg: f(aA), cigDelta: dl(cig.length, aC), alcDelta: dl(alc.length, aA),
+          weekC: week.map(w => ({ h: Math.max(3, w.c / mC * 44) + 'px', label: w.label, bg: w.today ? '#0f766e' : '#cbd5d1', fw: w.today ? '700' : '400' })),
+          weekA: week.map(w => ({ h: Math.max(3, w.a / mA * 44) + 'px', label: w.label, bg: w.today ? '#4338ca' : '#cdd0e0', fw: w.today ? '700' : '400' })),
+          dotsPro: today.map(l => ({ left: pct(l.t), top: l.k === 'c' ? '18px' : '42px', color: l.k === 'c' ? '#5eead4' : '#a5b4fc' })),
+          entriesPro: today.slice().reverse().slice(0, 6).map(l => ({ time: new Date(l.t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }), label: l.k === 'c' ? 'Cigarette' : 'Verre standard', color: l.k === 'c' ? '#0f766e' : '#4338ca' })),
+        };
+      })(),
+      ...(() => {
+        const S = this.SUBS, tr = this.state.tracked;
+        const hm = t => new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+        const trackers = tr.map(id => S.find(s => s.id === id)).filter(Boolean).map(s => {
+          const e = today.filter(l => l.k === s.id);
+          return { name: s.name === 'Sédatifs, hypnotiques, anxiolytiques' ? 'Sédatifs / hypnotiques' : s.name, unit: s.unit, count: e.length, color: s.color, last: e.length ? 'Dernière prise à ' + hm(e[e.length - 1].t) : 'Aucune prise aujourd’hui', add: () => this.add(s.id), remove: () => this.removeLast(s.id), minusColor: e.length ? '#1c1917' : '#d6d3d1', minusBorder: e.length ? '#a8a29e' : '#e7e5e4' };
+        });
+        const groups = [];
+        S.slice().sort((x, y) => x.group.localeCompare(y.group, 'fr')).forEach(s => {
+          let g = groups.find(g => g.title === s.group); if (!g) groups.push(g = { title: s.group, items: [] });
+          const on = tr.includes(s.id);
+          g.items.push({ name: s.name, ex: s.ex, unit: 'Unité : ' + s.unit, color: s.color, checkBg: on ? '#1c1917' : '#fff', checkBorder: on ? '#1c1917' : '#d6d3d1', mark: on ? '✓' : '', toggle: () => this.toggleTrack(s.id) });
+        });
+        const seed = id => { let x = 0; for (const ch of id) x = (x * 31 + ch.charCodeAt(0)) % 997; return i => ((x * (i + 7) * 13) % 5); };
+        const dayLetters = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+        const weekDays = Array.from({ length: 7 }, (_, i) => { const d = new Date(start - (6 - i) * 86400000); return { label: dayLetters[d.getDay()], fw: i === 6 ? '700' : '400', color: i === 6 ? '#1c1917' : '#a8a29e' }; });
+        const trend = tr.map(id => S.find(s => s.id === id)).filter(Boolean).map(s => {
+          const sd = seed(s.id);
+          const vals = Array.from({ length: 7 }, (_, i) => {
+            const ds = start - (6 - i) * 86400000, de = ds + 86400000;
+            const real = logs.filter(l => l.k === s.id && l.t >= ds && l.t < de).length;
+            if (i === 6) return real;
+            return real + (s.id === 'c' ? pastC[i] : s.id === 'a' ? pastA[i] : sd(i));
+          });
+          const mx = Math.max(1, ...vals), avg = vals.slice(0, 6).reduce((a, b) => a + b, 0) / 6;
+          return { name: s.short === 'Verre' ? 'Alcool' : s.short, color: s.color, avg: 'moy. ' + avg.toFixed(1).replace('.', ','),
+            bars: vals.map((v, i) => ({ h: (v ? Math.max(3, v / mx * 26) : 2) + 'px', bg: v ? s.color : '#e7e5e4', op: i === 6 ? 1 : 0.6, v: i === 6 ? String(v) : '' })) };
+        });
+        return {
+          ...(() => {
+            const per = this.state.shPeriod || 7, fmt = this.state.shFmt || 'txt';
+            const from = per === 'all' ? 0 : start - (per - 1) * 86400000;
+            const sel = logs.filter(l => l.t >= from && tr.includes(l.k)).sort((x, y) => x.t - y.t);
+            const fd = t => new Date(t).toLocaleDateString('fr-FR');
+            const nDays = per === 'all' ? Math.max(1, Math.ceil((now - (sel[0] ? sel[0].t : now)) / 86400000)) : per;
+            let text;
+            if (fmt === 'csv') {
+              text = 'date;heure;substance;unite\n' + sel.map(l => { const s = S.find(x => x.id === l.k); return [fd(l.t), hm(l.t), s.name, s.unit].join(';'); }).join('\n');
+            } else {
+              const lines = tr.map(id => S.find(s => s.id === id)).filter(Boolean).map(s => { const n = sel.filter(l => l.k === s.id).length; return '• ' + s.name + ' : ' + n + ' ' + s.unit + (n > 1 && !s.unit.endsWith('s') ? 's' : '') + ' (moy. ' + (n / nDays).toFixed(1).replace('.', ',') + ' / jour)'; });
+              text = 'Mes suivis — résumé\nPériode : ' + (sel[0] ? fd(per === 'all' ? sel[0].t : from) : fd(from || now)) + ' au ' + fd(now) + '\n\n' + lines.join('\n') + '\n\nDonnées auto-déclarées, exportées à l’initiative de l’utilisateur.';
+            }
+            const seg = (opts, cur, key) => opts.map(([v, label]) => ({ label, bg: v === cur ? '#1c1917' : 'transparent', color: v === cur ? '#fafaf9' : '#44403c', pick: () => this.setState({ [key]: v }) }));
+            return {
+              shPeriods: seg([[7, '7 jours'], [30, '30 jours'], ['all', 'Tout']], per, 'shPeriod'),
+              shFormats: seg([['txt', 'Résumé'], ['csv', 'Tableau CSV']], fmt, 'shFmt'),
+              shCount: sel.length + (sel.length > 1 ? ' entrées' : ' entrée') + ' · ' + trackers.length + ' suivi(s)',
+              shPreview: text.split('\n').slice(0, 9).join('\n') + (text.split('\n').length > 9 ? '\n…' : ''),
+              doShare: () => this.shareNow(text, fmt === 'csv'),
+              delIdle: !this.state.delAsk, delAsking: !!this.state.delAsk,
+              askDel: () => this.setState({ delAsk: true }), cancelDel: () => this.setState({ delAsk: false }), confirmDel: () => this.wipeAll(),
+              wiped: !!this.state.wiped,
+              goData: () => { this.setState({ v5: 'data' }); window.scrollTo(0, 0); }, backData: () => { this.setState({ v5: 'saisie', delAsk: false }); window.scrollTo(0, 0); },
+              v5Data: this.state.v5 === 'data',
+            };
+          })(),
+          weekDays, trend,
+          wLock: trackers.slice(0, 3), wLock2: trackers.slice(0, 2), wLock1: trackers.slice(0, 1), wSmall: trackers.slice(0, 4), wMedium: trackers.slice(0, 4), wLarge: trackers.slice(0, 5), wTrend: trend.slice(0, 3),
+          wSmallCols: trackers.length <= 1 ? '1fr' : '1fr 1fr',
+          wMore4: trackers.length > 4, wMore4Txt: `+${trackers.length - 4} dans l'app`,
+          wMore6: trackers.length > 5, wMore6Txt: `+${trackers.length - 5} dans l'app`,
+          wNone: trackers.length === 0,
+          trackers, sheetGroups: groups, trackedCount: trackers.length,
+          v5Menu: this.state.v5 !== 'saisie', v5Saisie: this.state.v5 === 'saisie',
+          v5CanGo: trackers.length > 0, v5BtnBg: trackers.length ? '#1c1917' : '#d6d3d1',
+          v5BtnLabel: trackers.length ? `Commencer le suivi (${trackers.length})` : 'Sélectionnez au moins une addiction',
+          v5Go: () => { if (this.state.tracked.length) this.setState({ v5: 'saisie' }); },
+          v5Edit: () => this.setState({ v5: 'menu' }),
+          tilesCols: trackers.length <= 1 ? '1fr' : '1fr 1fr',
+          tileH: trackers.length <= 2 ? '180px' : trackers.length <= 4 ? '132px' : '104px',
+          journalTracked: today.filter(l => tr.includes(l.k)).reverse().slice(0, 8).map(l => { const s = S.find(x => x.id === l.k); return { time: hm(l.t), label: s.short === 'Verre' ? 'Alcool · 1 verre std' : s.short, color: s.color }; }),
+          noJournalTracked: !today.some(l => tr.includes(l.k)),
+          sheetOpen: this.state.sheet, openSheet: () => this.setState({ sheet: true }), closeSheet: () => this.setState({ sheet: false }),
+          journal: today.slice().reverse().slice(0, 8).map(l => { const s = S.find(x => x.id === l.k) || S.find(x => x.id === 'aut'); return { time: hm(l.t), label: s.short === 'Verre' ? 'Alcool · 1 verre std' : s.short, color: s.color }; }),
+        };
+      })(),
+      dots2: today.map(l => ({ left: pct(l.t), top: l.k === 'c' ? '20px' : '44px', color: l.k === 'c' ? '#ff6b4a' : '#1fb5a8' })),
+      dotsMini2: today.map(l => ({ left: pct(l.t), top: l.k === 'c' ? '11px' : '23px', color: l.k === 'c' ? '#ff6b4a' : '#1fb5a8' })),
+      week: week.map(w => ({ label: w.label, ch: Math.max(2, w.c / max * 64) + 'px', ah: Math.max(2, w.a / max * 64) + 'px', font: w.today ? "700 11px 'Instrument Sans'" : "400 11px 'Instrument Sans'" })),
+      cigTally: cig.map((_, i) => ({ gap: (i + 1) % 5 === 0 ? '8px' : '0px' })),
+      alcTally: alc.map(() => ({})),
+      toast: !!toast, noToast: !toast, toastText: toast || '',
+      addCig: () => this.add('c'), addAlc: () => this.add('a'), undo: () => this.undo(),
+    };
+  }
+}
+</script>
+</body>
+</html>

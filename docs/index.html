@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Taddia">
+<meta name="theme-color" content="#fafaf9">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex">
+<title>Taddia — Un jour après l’autre</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts.css">
+<style>
+html,body{margin:0;background:#fafaf9;color:#1c1917;-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{font-family:'Instrument Sans',system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;-webkit-touch-callout:none}
+button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-appearance:none;appearance:none}
+a{color:#57534e}
+pre{-webkit-user-select:text;user-select:text}
+button:focus-visible,a:focus-visible{outline:2px solid #1c1917;outline-offset:2px}
+.app{max-width:560px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:#fafaf9;color:#1c1917;padding-top:env(safe-area-inset-top)}
+.row:active{background:#f0efed}
+.tap:active{transform:scale(.92)}
+.tapw:active{transform:scale(.98)}
+.hl:active{background:#f0efed}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Écran d'ouverture */
+#splash{position:fixed;inset:0;z-index:99999;overflow:hidden;background:#fafaf9;opacity:1;transition:opacity .45s ease;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#splash.out{opacity:0;pointer-events:none}
+#splash svg{position:absolute;inset:0;width:100%;height:100%}
+#splash .sky0,#splash .sky1,#splash .halo,#splash .vig{position:absolute;inset:0}
+#splash .sky0{background:linear-gradient(180deg,#ffe9c0,#f6bb8f)}
+#splash .sky1{background:linear-gradient(180deg,#3f7fd6 0%,#7fb4ea 38%,#bfe0f6 72%,#eaf5fc 100%);opacity:0}
+#splash .halo{background:radial-gradient(circle at 50% 12%,rgba(255,255,255,.85),rgba(255,255,255,0) 48%);opacity:0}
+#splash .vig{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(10,30,60,.18));pointer-events:none}
+#splash .seg{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#splash .lf{transform-box:view-box;transform-origin:0 0;transform:scale(0)}
+#splash .nd{opacity:0}
+#splash .bl{transform-box:view-box;transform-origin:0 0;transform:scaleY(0)}
+#splash .rays,#splash .pp{opacity:0}.pp{fill:#fffbe8}
+#splash .word{padding-bottom:env(safe-area-inset-bottom);position:absolute;left:0;right:0;bottom:30px;display:flex;flex-direction:column;align-items:center;gap:7px;opacity:0;color:#fbf3e4;text-shadow:0 1px 14px rgba(20,10,5,.45)}
+#splash .w1{font:400 52px/1 'Instrument Serif';letter-spacing:.01em}
+#splash .w2{font:500 11px 'Instrument Sans';letter-spacing:.2em;text-transform:uppercase;opacity:.9}
+#splash.play .sky1{animation:sp-fade 2.3s ease-in .1s forwards}
+#splash.play .halo{animation:sp-fade 1.4s ease-out 1.5s forwards}
+#splash.play .rays{animation:sp-rayin 1.4s ease-out 1.3s forwards}
+#splash.play .seg{animation:sp-draw var(--l) linear var(--d) forwards}
+#splash.play .lf{animation:sp-unfurl .75s cubic-bezier(.2,1.25,.4,1) var(--d) forwards}
+#splash.play .nd{animation:sp-fade .2s linear var(--d) forwards}
+#splash.play .bl{animation:sp-grow .7s cubic-bezier(.2,1.2,.4,1) var(--d) forwards}
+#splash.play .pp{animation:sp-float 1.6s ease-out var(--d) forwards}
+#splash.play .word{animation:sp-wordin 1s ease-out 1.85s forwards}
+#splash.play .cl{animation:sp-drift 3.2s ease-in-out forwards}
+#splash.play .c2{animation-direction:reverse}
+#splash.play .sway{transform-box:view-box;transform-origin:0 0;animation:sp-sway 2.4s ease-in-out 2s infinite}
+@keyframes sp-fade{to{opacity:1}}
+@keyframes sp-rayin{to{opacity:.9}}
+@keyframes sp-draw{to{stroke-dashoffset:0}}
+@keyframes sp-unfurl{0%{transform:scale(0) rotate(-35deg)}100%{transform:scale(1) rotate(0)}}
+@keyframes sp-grow{to{transform:scaleY(1)}}
+@keyframes sp-float{0%{opacity:0;transform:translate(0,0)}25%{opacity:.9}100%{opacity:0;transform:translate(var(--x),-70px)}}
+@keyframes sp-wordin{from{opacity:0;transform:translateY(10px);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes sp-drift{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@keyframes sp-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(.7deg)}}
+@media (prefers-reduced-motion:reduce){#splash *{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="root" class="app"></div>
+<noscript><p style="font:400 15px/1.5 system-ui;padding:24px">Taddia a besoin de JavaScript pour fonctionner.</p></noscript>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Données de référence : classes de substances du DSM-5 + jeu d'argent ---------- */
+  var SUBS = [
+    { id: 'a',   group: 'Alcool', name: 'Alcool', unit: 'verre standard', ex: 'Bière, vin, spiritueux', short: 'Verre', color: '#a5b4fc' },
+    { id: 'caf', group: 'Caféine', name: 'Caféine', unit: 'tasse', ex: 'Café, thé, boissons énergisantes', short: 'Caféine', color: '#e7c29a' },
+    { id: 'can', group: 'Cannabis', name: 'Cannabis', unit: 'prise', ex: 'Joint, résine, huile, comestible', short: 'Cannabis', color: '#b5d6a7' },
+    { id: 'pcp', group: 'Hallucinogènes', name: 'Phencyclidine (PCP)', unit: 'prise', ex: 'PCP, kétamine et apparentés', short: 'PCP', color: '#f4b6cf' },
+    { id: 'hal', group: 'Hallucinogènes', name: 'Autres hallucinogènes', unit: 'prise', ex: 'LSD, psilocybine, MDMA, mescaline', short: 'Hallucinogène', color: '#d3b8f0' },
+    { id: 'inh', group: 'Substances inhalées', name: 'Substances inhalées', unit: 'prise', ex: 'Solvants, colles, aérosols', short: 'Inhalation', color: '#a7d3ee' },
+    { id: 'opi', group: 'Opioïdes', name: 'Opioïdes', unit: 'prise', ex: 'Héroïne, morphine, codéine, tramadol', short: 'Opioïde', color: '#f4a9a0' },
+    { id: 'sed', group: 'Sédatifs, hypnotiques, anxiolytiques', name: 'Sédatifs, hypnotiques, anxiolytiques', unit: 'comprimé', ex: 'Benzodiazépines, somnifères', short: 'Comprimé', color: '#c3ccd6' },
+    { id: 'amp', group: 'Stimulants', name: 'Amphétamines', unit: 'prise', ex: 'Amphétamine, méthamphétamine', short: 'Amphétamine', color: '#f8c9a0' },
+    { id: 'coc', group: 'Stimulants', name: 'Cocaïne', unit: 'prise', ex: 'Cocaïne, crack', short: 'Cocaïne', color: '#9ed9d9' },
+    { id: 'sti', group: 'Stimulants', name: 'Autres stimulants', unit: 'prise', ex: 'Méthylphénidate, cathinones', short: 'Stimulant', color: '#f2dc9b' },
+    { id: 'c',   group: 'Tabac', name: 'Tabac', unit: 'cigarette', ex: 'Cigarette, tabac à rouler, cigare', short: 'Cigarette', color: '#9fd8c8' },
+    { id: 'jeu', group: 'Jeux d’argent (addiction comportementale)', name: 'Jeux d’argent et de hasard', unit: 'session', ex: 'Paris sportifs, casino, poker, loterie, jeux en ligne', short: 'Session de jeu', color: '#f3b3d9' },
+    { id: 'aut', group: 'Autres substances (ou inconnues)', name: 'Autre / inconnue', unit: 'prise', ex: 'Toute substance non listée', short: 'Autre', color: '#d6cfc7' }
+  ];
+  var BY_ID = {};
+  SUBS.forEach(function (s) { BY_ID[s.id] = s; });
+
+  /* ---------- Stockage local (uniquement sur l'appareil) ---------- */
+  var KEY = { logs: 'consonote-logs-v1', tracked: 'consonote-tracked-v1', onboarded: 'consonote-onboarded', recipients: 'consonote-recipients-v1' };
+  function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+  function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+
+  var storedLogs = load(KEY.logs);
+  var storedTracked = load(KEY.tracked);
+  var storedRec = load(KEY.recipients);
+  var recList = storedRec && Array.isArray(storedRec.list) ? storedRec.list.filter(function (r) { return r && typeof r.id === 'string' && typeof r.email === 'string' && typeof r.name === 'string'; }) : [];
+  var state = {
+    logs: Array.isArray(storedLogs) ? storedLogs.filter(function (l) { return l && isFinite(l.t) && BY_ID[l.k]; }) : [],
+    tracked: Array.isArray(storedTracked) ? storedTracked.filter(function (id) { return BY_ID[id]; }) : ['c', 'a'],
+    screen: load(KEY.onboarded) ? 'saisie' : 'menu',
+    now: Date.now(),
+    toast: null,
+    shPeriod: 7,
+    shFmt: 'txt',
+    delAsk: false,
+    wiped: false,
+    recipients: recList,
+    selRecipient: storedRec && recList.some(function (r) { return r.id === storedRec.sel; }) ? storedRec.sel : null,
+    addOpen: false,
+    form: { name: '', email: '', role: '' },
+    formErr: '',
+    rmAsk: null,
+    notice: null,
+    editRec: null,
+    jOff: 0,
+    sheet: null
+  };
+  state.logs.sort(function (a, b) { return a.t - b.t; });
+
+  /* ---------- Utilitaires ---------- */
+  var DAY = 86400000;
+  function dayStart(ts, offset) { var d = new Date(ts); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + (offset || 0)).getTime(); }
+  function hm(t) { return new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+  function fd(t) { return new Date(t).toLocaleDateString('fr-FR'); }
+  function dec(n) { return n.toFixed(1).replace('.', ','); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function journalLabel(s) { return s.short === 'Verre' ? 'Alcool · 1 verre std' : s.short; }
+  var DAY_LETTERS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+
+  /* ---------- Actions ---------- */
+  var toastTimer = null, wipeTimer = null;
+  function go(screen) {
+    state.screen = screen; state.delAsk = false; state.rmAsk = null; state.formErr = ''; state.sheet = null;
+    if (state.editRec) { state.editRec = null; state.form = { name: '', email: '', role: '' }; state.addOpen = false; }
+    render(true);
+  }
+
+  function toggleTrack(id) {
+    var i = state.tracked.indexOf(id);
+    if (i >= 0) state.tracked.splice(i, 1); else state.tracked.push(id);
+    save(KEY.tracked, state.tracked);
+    render();
+  }
+  function start() {
+    if (!state.tracked.length) return;
+    save(KEY.onboarded, '1');
+    save(KEY.tracked, state.tracked);
+    go('saisie');
+  }
+  function add(id) {
+    var t = Date.now();
+    state.logs.push({ t: t, k: id });
+    state.jOff = 0;
+    save(KEY.logs, state.logs);
+    var s = BY_ID[id];
+    state.now = t;
+    state.toast = { text: s.short + ' · ' + hm(t), t: t, k: id };
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { state.toast = null; render(); }, 4000);
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (e) {} }
+    render();
+  }
+  function removeLast(id) {
+    var from = dayStart(Date.now());
+    for (var i = state.logs.length - 1; i >= 0; i--) {
+      if (state.logs[i].k === id && state.logs[i].t >= from) { state.logs.splice(i, 1); break; }
+    }
+    save(KEY.logs, state.logs);
+    clearTimeout(toastTimer);
+    state.toast = null;
+    render();
+  }
+  function undo() {
+    var tt = state.toast;
+    if (tt) {
+      for (var i = state.logs.length - 1; i >= 0; i--) {
+        if (state.logs[i].t === tt.t && state.logs[i].k === tt.k) { state.logs.splice(i, 1); break; }
+      }
+      save(KEY.logs, state.logs);
+    }
+    clearTimeout(toastTimer);
+    state.toast = null;
+    render();
+  }
+  function wipeAll() {
+    state.logs = [];
+    state.recipients = []; state.selRecipient = null; state.rmAsk = null; state.editRec = null; state.sheet = null;
+    try { localStorage.removeItem(KEY.logs); localStorage.removeItem(KEY.recipients); } catch (e) {}
+    clearTimeout(toastTimer);
+    state.toast = null; state.delAsk = false; state.wiped = true;
+    clearTimeout(wipeTimer);
+    wipeTimer = setTimeout(function () { state.wiped = false; render(); }, 3000);
+    render();
+  }
+
+  /* ---------- Correction des saisies ---------- */
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function dInput(t) { var d = new Date(t); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function tInput(t) { var d = new Date(t); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+  function persistLogs() {
+    state.logs.sort(function (a, b) { return a.t - b.t; });
+    save(KEY.logs, state.logs);
+    clearTimeout(toastTimer);
+    state.toast = null;
+  }
+  function openAdd() {
+    var base = state.jOff === 0 ? Date.now() : dayStart(Date.now(), state.jOff) + 12 * 3600000;
+    state.sheet = { mode: 'add', idx: null, k: state.tracked[0], date: dInput(base), time: tInput(base), err: '', confirmDel: false };
+    render();
+  }
+  function openEdit(i) {
+    var l = state.logs[i]; if (!l) return;
+    state.sheet = { mode: 'edit', idx: i, k: l.k, date: dInput(l.t), time: tInput(l.t), err: '', confirmDel: false };
+    render();
+  }
+  function closeSheet() { state.sheet = null; render(); }
+  function saveSheet() {
+    var sh = state.sheet; if (!sh) return;
+    var dm = /^(\d{4})-(\d{2})-(\d{2})$/.exec(sh.date || ''), tm = /^(\d{2}):(\d{2})/.exec(sh.time || '');
+    if (!dm || !tm || !BY_ID[sh.k]) { sh.err = 'Indiquez une date et une heure valides.'; render(); return; }
+    var t = new Date(+dm[1], +dm[2] - 1, +dm[3], +tm[1], +tm[2]).getTime();
+    if (!isFinite(t) || t < new Date(2000, 0, 1).getTime()) { sh.err = 'Indiquez une date et une heure valides.'; render(); return; }
+    if (t > Date.now() + 60000) { sh.err = 'Cette heure est dans le futur.'; render(); return; }
+    if (sh.mode === 'edit' && state.logs[sh.idx]) state.logs[sh.idx] = { t: t, k: sh.k };
+    else state.logs.push({ t: t, k: sh.k });
+    persistLogs();
+    state.sheet = null;
+    state.now = Date.now();
+    render();
+  }
+  function deleteSheet() {
+    var sh = state.sheet; if (!sh || sh.mode !== 'edit') return;
+    if (!sh.confirmDel) { sh.confirmDel = true; render(); return; }
+    state.logs.splice(sh.idx, 1);
+    persistLogs();
+    state.sheet = null;
+    render();
+  }
+  function openEditRec(id) {
+    var r = state.recipients.filter(function (x) { return x.id === id; })[0]; if (!r) return;
+    state.editRec = id; state.addOpen = true; state.formErr = ''; state.rmAsk = null;
+    state.form = { name: r.name, email: r.email, role: r.role || '' };
+    render();
+    var el = document.getElementById('addpanel');
+    if (el && el.scrollIntoView) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+  function cancelEditRec() { state.editRec = null; state.addOpen = false; state.formErr = ''; state.form = { name: '', email: '', role: '' }; render(); }
+
+  /* ---------- Export ---------- */
+  function exportData() {
+    var now = state.now, S = state.tracked.map(function (id) { return BY_ID[id]; }).filter(Boolean);
+    var per = state.shPeriod, fmt = state.shFmt;
+    var from = per === 'all' ? 0 : dayStart(now, -(per - 1));
+    var sel = state.logs.filter(function (l) { return l.t >= from && state.tracked.indexOf(l.k) >= 0; }).sort(function (x, y) { return x.t - y.t; });
+    var nDays = per === 'all' ? Math.max(1, Math.ceil((now - (sel[0] ? sel[0].t : now)) / DAY)) : per;
+    var fromTxt = fd(per === 'all' ? (sel[0] ? sel[0].t : now) : from), toTxt = fd(now);
+    var text;
+    if (fmt === 'csv') {
+      text = 'date;heure;substance;unite\n' + sel.map(function (l) { var s = BY_ID[l.k]; return [fd(l.t), hm(l.t), s.name, s.unit].join(';'); }).join('\n');
+    } else {
+      var lines = S.map(function (s) {
+        var n = sel.filter(function (l) { return l.k === s.id; }).length;
+        return '• ' + s.name + ' : ' + n + ' ' + s.unit + (n > 1 && !/s$/.test(s.unit) ? 's' : '') + ' (moy. ' + dec(n / nDays) + ' / jour)';
+      });
+      text = 'Taddia — résumé\nPériode : ' + fromTxt + ' au ' + toTxt + '\n\n' + lines.join('\n') + '\n\nDonnées auto-déclarées, exportées à l’initiative de l’utilisateur.';
+    }
+    return { text: text, count: sel.length, fmt: fmt, from: fromTxt, to: toTxt };
+  }
+  function shareFile(ex, intro) {
+    var csv = ex.fmt === 'csv';
+    var name = csv ? 'taddia.csv' : 'taddia.txt', type = csv ? 'text/csv;charset=utf-8' : 'text/plain;charset=utf-8';
+    var body = csv ? '﻿' + ex.text : ex.text;
+    try {
+      var file = new File([body], name, { type: type });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Taddia', text: intro || '' }).catch(function () {}); return; }
+      if (navigator.share) { navigator.share({ title: 'Taddia', text: ex.text }).catch(function () {}); return; }
+    } catch (e) {}
+    var url = URL.createObjectURL(new Blob([body], { type: type }));
+    var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+  function share() { shareFile(exportData()); }
+
+  /* ---------- Destinataires (enregistrés uniquement sur l'appareil) ---------- */
+  var EMAIL_RE = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+  var noticeTimer = null;
+  function notify(msg) {
+    state.notice = msg;
+    clearTimeout(noticeTimer);
+    noticeTimer = setTimeout(function () { state.notice = null; if (!(document.activeElement && document.activeElement.tagName === 'INPUT')) render(); }, 3500);
+    render();
+  }
+  function saveRecipients() { save(KEY.recipients, { list: state.recipients, sel: state.selRecipient }); }
+  function selected() { return state.recipients.filter(function (r) { return r.id === state.selRecipient; })[0] || null; }
+  function addRecipients(list) {
+    var n = 0, last = null;
+    list.forEach(function (c) {
+      var email = String(c.email || '').trim(), name = String(c.name || '').trim().slice(0, 80), role = String(c.role || '').trim().slice(0, 80);
+      if (!EMAIL_RE.test(email) || state.recipients.length >= 50) return;
+      var dup = state.recipients.some(function (r) { return r.email.toLowerCase() === email.toLowerCase(); });
+      if (dup) return;
+      last = { id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name || email, email: email.slice(0, 120), role: role };
+      state.recipients.push(last); n++;
+    });
+    if (last) { state.selRecipient = last.id; state.addOpen = false; saveRecipients(); }
+    return n;
+  }
+  function submitForm() {
+    var f = state.form, name = f.name.trim(), email = f.email.trim(), role = f.role.trim().slice(0, 80);
+    if (!name) { state.formErr = 'Indiquez le nom du destinataire.'; render(); return; }
+    if (!EMAIL_RE.test(email)) { state.formErr = 'Cette adresse e-mail ne semble pas valide.'; render(); return; }
+    if (state.editRec) {
+      var self = state.editRec;
+      if (state.recipients.some(function (r) { return r.id !== self && r.email.toLowerCase() === email.toLowerCase(); })) { state.formErr = 'Cette adresse est déjà enregistrée.'; render(); return; }
+      state.recipients.forEach(function (r) { if (r.id === self) { r.name = name.slice(0, 80); r.email = email.slice(0, 120); r.role = role; } });
+      saveRecipients();
+      state.editRec = null; state.addOpen = false; state.formErr = ''; state.form = { name: '', email: '', role: '' };
+      notify('Modifications enregistrées');
+      return;
+    }
+    state.formErr = '';
+    var n = addRecipients([{ name: name, email: email, role: f.role }]);
+    if (!n) { state.formErr = 'Cette adresse est déjà enregistrée.'; render(); return; }
+    state.form = { name: '', email: '', role: '' };
+    notify('Destinataire enregistré');
+  }
+  function removeRecipient(id) {
+    state.recipients = state.recipients.filter(function (r) { return r.id !== id; });
+    if (state.selRecipient === id) state.selRecipient = null;
+    if (state.editRec === id) { state.editRec = null; state.form = { name: '', email: '', role: '' }; state.addOpen = false; }
+    state.rmAsk = null;
+    saveRecipients();
+    render();
+  }
+  function unesc(v) { return v.replace(/\\n/gi, ' ').replace(/\\([,;\\])/g, '$1'); }
+  function parseVcf(txt) {
+    var out = [];
+    txt = txt.replace(/\r\n?/g, '\n').replace(/\n[ \t]/g, '');
+    txt.split(/BEGIN:VCARD/i).slice(1).forEach(function (block) {
+      var name = '', n = '', email = '', role = '', org = '';
+      block.split('\n').forEach(function (line) {
+        var i = line.indexOf(':'); if (i < 0) return;
+        var key = line.slice(0, i).split(';')[0].toUpperCase().replace(/^.*\./, ''), val = line.slice(i + 1).trim();
+        if (key === 'FN' && !name) name = unesc(val);
+        else if (key === 'N' && !n) { var p = val.split(';'); n = unesc((p[1] || '') + ' ' + (p[0] || '')).trim(); }
+        else if (key === 'EMAIL' && !email) email = val;
+        else if (key === 'TITLE' && !role) role = unesc(val);
+        else if (key === 'ORG' && !org) org = unesc(val.split(';')[0]);
+      });
+      if (email) out.push({ name: name || n, email: email, role: role || org });
+    });
+    return out;
+  }
+  function importVcf(file) {
+    if (!file) return;
+    file.text().then(function (t) {
+      var n = addRecipients(parseVcf(t));
+      notify(n ? n + (n > 1 ? ' destinataires ajoutés' : ' destinataire ajouté') : 'Aucune nouvelle adresse e-mail trouvée dans ce fichier.');
+    }).catch(function () { notify('Fichier illisible.'); });
+  }
+  function canPickContacts() { return !!(navigator.contacts && navigator.contacts.select && window.ContactsManager); }
+  function pickContacts() {
+    navigator.contacts.select(['name', 'email'], { multiple: true }).then(function (res) {
+      var n = addRecipients(res.map(function (c) { return { name: (c.name && c.name[0]) || '', email: (c.email && c.email[0]) || '' }; }));
+      notify(n ? n + (n > 1 ? ' destinataires ajoutés' : ' destinataire ajouté') : 'Aucune adresse e-mail dans la sélection.');
+    }).catch(function () {});
+  }
+  function sendMail() {
+    var r = selected();
+    if (!r) { notify('Choisissez d’abord un destinataire.'); return; }
+    var ex = exportData();
+    if (ex.fmt === 'csv') {
+      // Un e-mail pré-rempli ne peut pas contenir de pièce jointe : on passe par le menu de partage et on copie l'adresse.
+      try { navigator.clipboard.writeText(r.email); } catch (e) {}
+      shareFile(ex, 'À l’attention de ' + r.name);
+      return;
+    }
+    var subject = 'Taddia — résumé du ' + ex.from + ' au ' + ex.to;
+    var body = 'Bonjour ' + r.name + ',\n\nVoici mon suivi de consommations (données auto-déclarées) :\n\n' + ex.text + '\n\nCordialement';
+    var a = document.createElement('a');
+    a.href = 'mailto:' + encodeURIComponent(r.email).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  /* ---------- Vues ---------- */
+  function viewMenu() {
+    var groups = [];
+    SUBS.slice().sort(function (x, y) { return (x.id === 'aut') - (y.id === 'aut') || x.group.localeCompare(y.group, 'fr'); }).forEach(function (s) {
+      var g = groups.filter(function (g) { return g.title === s.group; })[0];
+      if (!g) { g = { title: s.group, items: [] }; groups.push(g); }
+      g.items.push(s);
+    });
+    var n = state.tracked.length;
+    var list = groups.map(function (g) {
+      return '<div style="padding:16px 22px 4px;font:600 11px \'Instrument Sans\';color:#78716c;letter-spacing:.06em;text-transform:uppercase">' + esc(g.title) + '</div>' +
+        g.items.map(function (it) {
+          var on = state.tracked.indexOf(it.id) >= 0;
+          return '<button class="row" data-a="toggle" data-id="' + it.id + '" role="checkbox" aria-checked="' + on + '" style="width:100%;border:none;background:none;display:grid;grid-template-columns:10px 1fr 28px;gap:12px;align-items:center;padding:12px 20px 12px 22px;text-align:left;color:#1c1917">' +
+            '<span style="width:9px;height:9px;border-radius:50%;background:' + it.color + '"></span>' +
+            '<span style="display:flex;flex-direction:column;gap:2px"><span style="font:600 15px \'Instrument Sans\'">' + esc(it.name) + '</span><span style="font:400 13px/1.35 \'Instrument Sans\';color:#78716c">' + esc(it.ex) + ' · Unité : ' + esc(it.unit) + '</span></span>' +
+            '<span style="width:26px;height:26px;border-radius:7px;border:1.5px solid ' + (on ? '#1c1917' : '#d6d3d1') + ';background:' + (on ? '#1c1917' : '#fff') + ';color:#fff;display:grid;place-items:center;font:700 14px \'Instrument Sans\';box-sizing:border-box">' + (on ? '✓' : '') + '</span>' +
+            '</button>';
+        }).join('');
+    }).join('');
+    return '<div style="padding:22px 22px 14px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid #e7e5e4">' +
+        '<span style="font:600 11px \'Instrument Sans\';color:#78716c;letter-spacing:.08em;text-transform:uppercase">Taddia · Un jour après l’autre</span>' +
+        '<span style="font:400 32px/1.08 \'Instrument Serif\';text-wrap:pretty">Que souhaitez-vous suivre ?</span>' +
+        '<span style="font:400 14px/1.4 \'Instrument Sans\';color:#57534e;text-wrap:pretty">Seules les addictions cochées apparaîtront à la saisie. Modifiable à tout moment.</span>' +
+        '<span style="align-self:flex-start;font:500 11px \'Instrument Sans\';color:#44403c;background:#f0efed;border-radius:6px;padding:4px 8px">Liste issue du DSM-5</span>' +
+      '</div>' +
+      '<div style="flex:1;padding:0 0 16px">' + list +
+        '<p style="margin:18px 22px 0;font:400 12px/1.45 \'Instrument Sans\';color:#78716c;text-wrap:pretty">Classification selon le DSM-5 (APA, 2013) : 10 classes de substances et le jeu d\'argent pathologique, seule addiction comportementale reconnue. Outil d\'auto-observation, sans valeur diagnostique.</p>' +
+      '</div>' +
+      '<div style="position:sticky;bottom:0;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #e7e5e4;background:#fafaf9">' +
+        '<button class="tapw" data-a="start"' + (n ? '' : ' aria-disabled="true"') + ' style="width:100%;height:56px;border:none;border-radius:14px;background:' + (n ? '#1c1917' : '#d6d3d1') + ';color:#fafaf9;font:600 16px \'Instrument Sans\'">' +
+          (n ? 'Commencer le suivi (' + n + ')' : 'Sélectionnez au moins une addiction') + '</button>' +
+      '</div>';
+  }
+
+  var SHEET_FIELD = 'height:48px;width:100%;min-width:0;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;padding:0 12px;font:400 16px \'Instrument Sans\';display:block';
+  function viewSheet() {
+    var sh = state.sheet; if (!sh) return '';
+    var ids = state.tracked.slice(); if (ids.indexOf(sh.k) < 0) ids.push(sh.k);
+    var opts = ids.map(function (id) { var s = BY_ID[id]; return '<option value="' + id + '"' + (id === sh.k ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('');
+    var edit = sh.mode === 'edit';
+    return '<div data-a="sheetbg" style="position:fixed;left:0;right:0;top:0;bottom:0;z-index:50;background:rgba(28,25,23,.45);display:flex;align-items:flex-end;justify-content:center">' +
+      '<div role="dialog" aria-modal="true" aria-label="' + (edit ? 'Modifier la prise' : 'Ajouter une prise') + '" style="width:100%;max-width:560px;max-height:92vh;overflow:auto;background:#fafaf9;border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;box-sizing:border-box">' +
+        '<span style="font:400 28px/1.1 \'Instrument Serif\';padding-left:6px">' + (edit ? 'Modifier la prise' : 'Ajouter une prise') + '</span>' +
+        '<label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px \'Instrument Sans\';color:#57534e;padding-left:6px">Substance ou activité</span><select data-s="k" style="' + SHEET_FIELD + '">' + opts + '</select></label>' +
+        '<div style="display:grid;grid-template-columns:3fr 2fr;gap:10px">' +
+          '<label style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font:500 12px \'Instrument Sans\';color:#57534e;padding-left:6px">Date</span><input data-s="date" type="date" value="' + esc(sh.date) + '" max="' + dInput(Date.now()) + '" style="' + SHEET_FIELD + '"></label>' +
+          '<label style="display:flex;flex-direction:column;gap:6px;min-width:0"><span style="font:500 12px \'Instrument Sans\';color:#57534e;padding-left:6px">Heure</span><input data-s="time" type="time" value="' + esc(sh.time) + '" style="' + SHEET_FIELD + '"></label>' +
+        '</div>' +
+        (sh.err ? '<span role="alert" style="font:500 13px \'Instrument Sans\';color:#a3332a;padding:0 6px">' + esc(sh.err) + '</span>' : '') +
+        '<button class="tapw" data-a="sheetsave" style="height:52px;border:none;border-radius:14px;background:#1c1917;color:#fafaf9;font:600 15px \'Instrument Sans\'">Enregistrer</button>' +
+        '<button class="hl" data-a="sheetclose" style="' + OUTLINE_BTN + '">Annuler</button>' +
+        (edit ? '<button data-a="sheetdel" style="height:48px;border:' + (sh.confirmDel ? 'none' : '1px solid #e7c4c0') + ';border-radius:12px;background:' + (sh.confirmDel ? '#a3332a' : '#fff') + ';color:' + (sh.confirmDel ? '#fff' : '#a3332a') + ';font:600 14px \'Instrument Sans\'">' + (sh.confirmDel ? 'Confirmer la suppression' : 'Supprimer cette prise') + '</button>' : '') +
+      '</div></div>';
+  }
+
+  function viewSaisie() {
+    var now = state.now, start = dayStart(now);
+    var logs = state.logs, tr = state.tracked.map(function (id) { return BY_ID[id]; }).filter(Boolean);
+    var today = logs.filter(function (l) { return l.t >= start; });
+
+    var rows = tr.map(function (s) {
+      var e = today.filter(function (l) { return l.k === s.id; });
+      var name = s.name === 'Sédatifs, hypnotiques, anxiolytiques' ? 'Sédatifs / hypnotiques' : s.name;
+      var last = e.length ? 'Dernière prise à ' + hm(e[e.length - 1].t) : 'Aucune prise aujourd’hui';
+      return '<div style="display:grid;grid-template-columns:1fr auto auto auto;align-items:center;gap:10px;padding:14px 16px 14px 22px;border-bottom:1px solid #f0efed">' +
+        '<div style="display:flex;flex-direction:column;gap:3px;min-width:0"><span style="display:flex;align-items:center;gap:8px;font:600 16px \'Instrument Sans\'"><span style="flex:none;width:9px;height:9px;border-radius:50%;background:' + s.color + '"></span>' + esc(name) + '</span><span style="font:400 13px \'Instrument Sans\';color:#78716c;padding-left:17px">' + last + '</span></div>' +
+        '<button class="tap" data-a="rem" data-id="' + s.id + '" aria-label="Retirer la dernière prise : ' + esc(name) + '" style="width:40px;height:48px;border:1px solid ' + (e.length ? '#a8a29e' : '#e7e5e4') + ';border-radius:10px;background:#fff;color:' + (e.length ? '#1c1917' : '#d6d3d1') + ';font:400 24px/1 \'Instrument Sans\'">−</button>' +
+        '<span aria-label="' + e.length + ' aujourd’hui" style="font:600 28px \'IBM Plex Mono\';min-width:34px;text-align:center">' + e.length + '</span>' +
+        '<button class="tap" data-a="add" data-id="' + s.id + '" aria-label="Ajouter : ' + esc(name) + '" style="width:52px;height:52px;border:none;border-radius:12px;background:#1c1917;color:#fafaf9;font:400 28px/1 \'Instrument Sans\'">+</button>' +
+      '</div>';
+    }).join('');
+
+    var weekDays = [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+      var off = -(6 - i), d = new Date(dayStart(now, off)), on = off === state.jOff;
+      return '<button data-a="jday" data-v="' + off + '" aria-pressed="' + on + '" aria-label="Voir le journal du ' + d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + '" style="border:none;background:none;padding:6px 0;min-height:32px;text-align:center;font:' + (on ? '700' : '400') + ' 11px \'Instrument Sans\';color:' + (on ? '#1c1917' : '#a8a29e') + '">' + DAY_LETTERS[d.getDay()] + '</button>';
+    }).join('');
+
+    var trend = tr.map(function (s) {
+      var vals = [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+        var ds = dayStart(now, -(6 - i)), de = dayStart(now, -(5 - i));
+        return logs.filter(function (l) { return l.k === s.id && l.t >= ds && l.t < de; }).length;
+      });
+      var mx = Math.max.apply(null, [1].concat(vals));
+      var avg = vals.slice(0, 6).reduce(function (a, b) { return a + b; }, 0) / 6;
+      var bars = vals.map(function (v, i) {
+        return '<div style="height:' + (v ? Math.max(3, v / mx * 26) : 2) + 'px;background:' + (v ? s.color : '#e7e5e4') + ';opacity:' + (i === 6 ? 1 : 0.6) + ';border-radius:2px;transition:height .3s"></div>';
+      }).join('');
+      return '<div style="display:grid;grid-template-columns:92px 1fr 54px;gap:8px;align-items:end">' +
+        '<span style="font:500 13px/1.2 \'Instrument Sans\';color:#44403c;padding-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.short === 'Verre' ? 'Alcool' : s.short) + '</span>' +
+        '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end;height:30px">' + bars + '</div>' +
+        '<span style="font:400 11px \'IBM Plex Mono\';color:#78716c;text-align:right;padding-bottom:2px">moy. ' + dec(avg) + '</span></div>';
+    }).join('');
+
+    var jOff = state.jOff, jS = dayStart(now, jOff), jE = dayStart(now, jOff + 1), jt = [];
+    logs.forEach(function (l, i) { if (l.t >= jS && l.t < jE && state.tracked.indexOf(l.k) >= 0) jt.push({ l: l, i: i }); });
+    jt.reverse();
+    var journal = jt.length ? jt.map(function (x) {
+      var s = BY_ID[x.l.k];
+      return '<button class="row" data-a="editlog" data-i="' + x.i + '" aria-label="Modifier la prise de ' + hm(x.l.t) + ' : ' + esc(journalLabel(s)) + '" style="width:100%;border:none;background:none;display:grid;grid-template-columns:54px 10px 1fr auto;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0efed;min-height:44px;text-align:left;color:#1c1917"><span style="font:400 14px \'IBM Plex Mono\';color:#57534e">' + hm(x.l.t) + '</span><span style="width:9px;height:9px;border-radius:50%;background:' + s.color + '"></span><span style="font:400 15px \'Instrument Sans\'">' + esc(journalLabel(s)) + '</span><span style="font:500 12px \'Instrument Sans\';color:#78716c;text-decoration:underline;text-underline-offset:3px">Modifier</span></button>';
+    }).join('') : '<span style="font:italic 400 19px \'Instrument Serif\';color:#78716c;padding:10px 0">' + (jOff === 0 ? 'Rien de noté pour l\'instant.' : 'Rien de noté ce jour-là.') + '</span>';
+    var jLabel = jOff === 0 ? 'Journal du jour' : new Date(jS).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' });
+    var navBtn = 'border:none;background:none;min-width:40px;min-height:44px;font:400 22px/1 \'Instrument Sans\';padding:0 8px';
+    var journalHead = '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font:600 11px \'Instrument Sans\';color:#78716c;letter-spacing:.08em;text-transform:uppercase">' + esc(jLabel) + '</span>' +
+      '<div style="display:flex;align-items:center;margin-right:-8px">' +
+        (jOff < 0 ? '<button class="hl" data-a="jtoday" style="border:none;background:none;min-height:44px;padding:0 8px;font:500 12px \'Instrument Sans\';color:#57534e;text-decoration:underline;text-underline-offset:3px">Aujourd\'hui</button>' : '') +
+        '<button class="hl" data-a="jprev" aria-label="Jour précédent" style="' + navBtn + ';color:#44403c">‹</button>' +
+        '<button class="hl" data-a="jnext" aria-label="Jour suivant"' + (jOff === 0 ? ' aria-disabled="true"' : '') + ' style="' + navBtn + ';color:' + (jOff === 0 ? '#d6d3d1' : '#44403c') + '">›</button>' +
+      '</div></div>';
+    var journalAdd = '<button class="hl" data-a="addlog" style="align-self:flex-start;border:none;background:none;min-height:44px;padding:0;margin-top:2px;font:500 13px \'Instrument Sans\';color:#57534e;text-decoration:underline;text-underline-offset:3px">+ Ajouter une prise manuellement</button>';
+
+    var toast = state.toast ? '<div role="status" aria-live="polite" style="position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:#1c1917;color:#fafaf9;border-radius:12px;padding:4px 8px 4px 16px;display:flex;justify-content:space-between;align-items:center;font:500 15px \'Instrument Sans\'"><span>Noté · ' + esc(state.toast.text) + '</span><button data-a="undo" style="border:none;background:none;color:#fafaf9;font:600 15px \'Instrument Sans\';min-height:44px;padding:0 8px;text-decoration:underline">Annuler</button></div>' : '';
+
+    return '<div style="padding:20px 18px 14px 22px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1px solid #e7e5e4">' +
+        '<div style="display:flex;flex-direction:column;gap:4px"><span style="font:500 13px \'Instrument Sans\';color:#78716c;text-transform:capitalize">' + new Date(now).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' }) + '</span><span style="font:400 36px/1.05 \'Instrument Serif\'">Aujourd\'hui</span></div>' +
+        '<button class="hl" data-a="edit" style="flex:none;white-space:nowrap;border:1px solid #d6d3d1;background:#fff;color:#1c1917;border-radius:10px;font:600 14px \'Instrument Sans\';min-height:44px;padding:0 14px">Mes suivis · ' + tr.length + '</button>' +
+      '</div>' +
+      '<div style="flex:1;display:flex;flex-direction:column;padding-bottom:calc(90px + env(safe-area-inset-bottom))">' + rows +
+        '<div style="margin:16px 16px 4px;padding:14px 14px 12px;background:#fff;border:1px solid #e7e5e4;border-radius:14px;display:flex;flex-direction:column;gap:9px">' +
+          '<div style="display:grid;grid-template-columns:92px 1fr 54px;gap:8px;align-items:center"><span style="font:600 11px \'Instrument Sans\';color:#78716c;letter-spacing:.08em;text-transform:uppercase">7 jours</span><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:5px">' + weekDays + '</div><span></span></div>' +
+          trend +
+        '</div>' +
+        '<div style="padding:14px 22px 16px;display:flex;flex-direction:column">' + journalHead + journal + journalAdd + '</div>' +
+        '<div style="margin:4px 22px 0;display:flex;flex-direction:column;align-items:flex-start">' +
+          '<a class="hl" href="confidentialite.html" style="min-height:44px;display:flex;align-items:center;font:500 13px \'Instrument Sans\';color:#57534e;text-decoration:underline;text-underline-offset:3px">Données stockées uniquement sur cet appareil</a>' +
+          '<button class="hl" data-a="partages" style="border:none;background:none;padding:8px 0;min-height:44px;font:500 13px \'Instrument Sans\';color:#57534e;text-decoration:underline;text-underline-offset:3px">Partager</button>' +
+        '</div>' +
+      '</div>' + toast + viewSheet();
+  }
+
+  function seg(opts, cur, action, cols) {
+    return '<div style="display:grid;grid-template-columns:repeat(' + cols + ',1fr);gap:4px;background:#f0efed;border-radius:12px;padding:4px" role="radiogroup">' +
+      opts.map(function (o) {
+        var on = String(o[0]) === String(cur);
+        return '<button data-a="' + action + '" data-v="' + o[0] + '" role="radio" aria-checked="' + on + '" style="height:38px;border:none;border-radius:9px;background:' + (on ? '#1c1917' : 'transparent') + ';color:' + (on ? '#fafaf9' : '#44403c') + ';font:600 13px \'Instrument Sans\'">' + o[1] + '</button>';
+      }).join('') + '</div>';
+  }
+  var EYEBROW = 'font:600 11px \'Instrument Sans\';color:#78716c;letter-spacing:.08em;text-transform:uppercase;padding-left:6px';
+  var OUTLINE_BTN = 'height:48px;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;font:600 14px \'Instrument Sans\';display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:0 14px;text-align:center';
+  function field(label, f, type, val, ph, attrs) {
+    return '<label style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px \'Instrument Sans\';color:#57534e;padding-left:6px">' + label + '</span>' +
+      '<input data-f="' + f + '" type="' + type + '" value="' + esc(val) + '" placeholder="' + esc(ph) + '" maxlength="120" ' + attrs + ' style="height:48px;width:100%;box-sizing:border-box;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;padding:0 14px;font:400 16px \'Instrument Sans\';-webkit-appearance:none;appearance:none"></label>';
+  }
+
+  function viewPartages() {
+    var rec = state.recipients, sel = selected(), ex = exportData();
+    var lines = ex.text.split('\n');
+    var preview = lines.slice(0, 9).join('\n') + (lines.length > 9 ? '\n…' : '');
+    var nt = state.tracked.length;
+
+    var list = rec.length ? rec.map(function (r) {
+      var on = r.id === state.selRecipient, asking = state.rmAsk === r.id;
+      return '<div style="display:grid;grid-template-columns:1fr auto auto;align-items:center;border-bottom:1px solid #f0efed">' +
+        '<button class="row" data-a="selrec" data-id="' + r.id + '" role="radio" aria-checked="' + on + '" style="border:none;background:none;display:grid;grid-template-columns:24px 1fr;gap:12px;align-items:center;padding:12px 8px 12px 14px;text-align:left;color:#1c1917;min-width:0">' +
+          '<span style="width:22px;height:22px;border-radius:50%;border:1.5px solid ' + (on ? '#1c1917' : '#d6d3d1') + ';display:grid;place-items:center;box-sizing:border-box"><span style="width:12px;height:12px;border-radius:50%;background:' + (on ? '#1c1917' : 'transparent') + '"></span></span>' +
+          '<span style="display:flex;flex-direction:column;gap:2px;min-width:0"><span style="font:600 15px \'Instrument Sans\';overflow-wrap:anywhere">' + esc(r.name) + '</span><span style="font:400 13px/1.35 \'Instrument Sans\';color:#78716c;overflow-wrap:anywhere">' + (r.role ? esc(r.role) + ' · ' : '') + esc(r.email) + '</span></span>' +
+        '</button>' +
+        '<button data-a="editrec" data-id="' + r.id + '" aria-label="Modifier ' + esc(r.name) + '" style="border:none;background:none;min-height:44px;padding:0 8px;font:500 13px \'Instrument Sans\';color:#78716c;text-decoration:underline;text-underline-offset:3px">Modifier</button>' +
+        '<button data-a="' + (asking ? 'confrm' : 'rm') + '" data-id="' + r.id + '" aria-label="' + (asking ? 'Confirmer le retrait de ' : 'Retirer ') + esc(r.name) + '" style="border:none;background:none;min-height:44px;padding:0 14px;font:500 13px \'Instrument Sans\';color:' + (asking ? '#a3332a' : '#78716c') + ';text-decoration:underline;text-underline-offset:3px">' + (asking ? 'Confirmer' : 'Retirer') + '</button>' +
+      '</div>';
+    }).join('') : '<span style="display:block;font:italic 400 19px \'Instrument Serif\';color:#78716c;padding:14px">Aucun destinataire pour l\'instant.</span>';
+
+    var addOpen = state.addOpen || !rec.length;
+    var addToggle = rec.length ? '<button class="hl" data-a="toggleadd" aria-expanded="' + addOpen + '" style="' + OUTLINE_BTN + '">' + (addOpen ? 'Fermer' : '+ Ajouter un destinataire') + '</button>' : '';
+    var addPanel = addOpen ?
+      '<div id="addpanel" style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:12px">' +
+        '<span style="font:600 15px \'Instrument Sans\'">' + (state.editRec ? 'Modifier le destinataire' : 'Ajouter un destinataire') + '</span>' +
+        (state.editRec ? '' : '<div style="display:flex;flex-direction:column;gap:8px">' +
+          '<span style="font:500 12px \'Instrument Sans\';color:#57534e;padding-left:6px">Depuis mon répertoire</span>' +
+          (canPickContacts() ? '<button class="hl" data-a="pick" style="' + OUTLINE_BTN + '">Choisir dans mes contacts</button>' : '') +
+          '<label class="hl" style="' + OUTLINE_BTN + ';cursor:pointer">Importer une fiche contact (.vcf)<input id="vcf" type="file" accept=".vcf,text/vcard,text/x-vcard,text/directory" style="display:none"></label>' +
+          '<span style="font:400 12px/1.45 \'Instrument Sans\';color:#78716c;padding:0 6px;text-wrap:pretty">' +
+            (canPickContacts() ? '' : 'Une application web ne peut pas lire directement le répertoire de l\'iPhone. ') +
+            'Pour importer une fiche : dans Contacts, ouvrez-la, touchez « Partager le contact », puis « Enregistrer dans Fichiers ». Choisissez ensuite ce fichier ici.</span>' +
+        '</div>') +
+        '<div style="display:flex;flex-direction:column;gap:10px;' + (state.editRec ? '' : 'border-top:1px solid #f0efed;padding-top:12px') + '">' +
+          (state.editRec ? '' : '<span style="font:500 12px \'Instrument Sans\';color:#57534e;padding-left:6px">Ou saisir moi-même</span>') +
+          field('Nom', 'name', 'text', state.form.name, 'Dr Martin', 'autocomplete="off" autocapitalize="words" enterkeyhint="next"') +
+          field('Adresse e-mail', 'email', 'email', state.form.email, 'cabinet@exemple.fr', 'autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="email" enterkeyhint="done"') +
+          field('Profession ou spécialité (facultatif)', 'role', 'text', state.form.role, 'Médecin généraliste, addictologue…', 'autocomplete="off" enterkeyhint="done"') +
+          (state.formErr ? '<span role="alert" style="font:500 13px \'Instrument Sans\';color:#a3332a;padding:0 6px">' + esc(state.formErr) + '</span>' : '') +
+          '<button class="tapw" data-a="saverec" style="height:48px;border:none;border-radius:12px;background:#1c1917;color:#fafaf9;font:600 14px \'Instrument Sans\'">' + (state.editRec ? 'Enregistrer les modifications' : 'Enregistrer le destinataire') + '</button>' +
+          (state.editRec ? '<button class="hl" data-a="canceledit" style="' + OUTLINE_BTN + '">Annuler</button>' : '') +
+        '</div>' +
+      '</div>' : '';
+
+    var csv = state.shFmt === 'csv';
+    var hint = sel
+      ? (csv ? 'Le tableau CSV est joint via le menu de partage ; l’adresse de ' + esc(sel.name) + ' est copiée pour que vous la colliez dans le message.'
+             : 'Votre application Mail s’ouvre avec le message prêt à envoyer. Rien n’est envoyé tant que vous n’avez pas touché « Envoyer » dans Mail.')
+      : 'Sélectionnez un destinataire dans la liste, ou ajoutez-en un.';
+    var notice = state.notice ? '<div role="status" aria-live="polite" style="position:fixed;left:16px;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));max-width:528px;margin:0 auto;background:#1c1917;color:#fafaf9;border-radius:12px;padding:14px 16px;font:500 15px \'Instrument Sans\'">' + esc(state.notice) + '</div>' : '';
+
+    return '<div style="padding:18px 20px 14px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #e7e5e4">' +
+        '<button class="hl" data-a="back" style="align-self:flex-start;border:none;background:none;font:500 15px \'Instrument Sans\';color:#57534e;min-height:44px;padding:0 6px">‹ Aujourd\'hui</button>' +
+        '<span style="font:400 32px/1.05 \'Instrument Serif\';padding-left:6px">Mes partages</span>' +
+      '</div>' +
+      '<div style="flex:1;display:flex;flex-direction:column;gap:22px;padding:16px 16px calc(40px + env(safe-area-inset-bottom))">' +
+        '<div style="display:flex;flex-direction:column;gap:10px">' +
+          '<span style="' + EYEBROW + '">Destinataire</span>' +
+          '<div role="radiogroup" aria-label="Destinataire" style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;overflow:hidden">' + list + '</div>' +
+          addToggle + addPanel +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px">' +
+          '<span style="' + EYEBROW + '">Contenu à envoyer</span>' +
+          '<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px \'Instrument Sans\';color:#57534e;padding-left:6px">Période</span>' + seg([[7, '7 jours'], [30, '30 jours'], ['all', 'Tout']], state.shPeriod, 'per', 3) + '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px \'Instrument Sans\';color:#57534e;padding-left:6px">Format</span>' + seg([['txt', 'Résumé'], ['csv', 'Tableau CSV']], state.shFmt, 'fmt', 2) + '</div>' +
+          '<div style="display:flex;flex-direction:column;gap:6px"><span style="font:500 12px \'Instrument Sans\';color:#57534e;padding-left:6px">Aperçu · ' + ex.count + (ex.count > 1 ? ' entrées' : ' entrée') + ' · ' + nt + ' suivi(s)</span><pre style="margin:0;max-height:150px;overflow:hidden;background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:12px;font:400 11px/1.5 \'IBM Plex Mono\';color:#44403c;white-space:pre-wrap;word-break:break-word">' + esc(preview) + '</pre></div>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;gap:10px">' +
+          '<button class="tapw" data-a="mail"' + (sel ? '' : ' aria-disabled="true"') + ' style="height:52px;border:none;border-radius:14px;background:' + (sel ? '#1c1917' : '#d6d3d1') + ';color:#fafaf9;font:600 15px \'Instrument Sans\';padding:0 16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (sel ? 'Envoyer à ' + esc(sel.name) : 'Choisissez un destinataire') + '</button>' +
+          '<span style="font:400 12px/1.45 \'Instrument Sans\';color:#78716c;padding:0 6px;text-wrap:pretty">' + hint + '</span>' +
+          '<button class="tapw" data-a="share" style="' + OUTLINE_BTN + ';height:48px">Partager via une autre application…</button>' +
+          '<span style="font:400 12px/1.45 \'Instrument Sans\';color:#78716c;padding:0 6px;text-wrap:pretty">Un e-mail ordinaire n’est pas chiffré. Si votre praticien utilise une messagerie sécurisée de santé, privilégiez-la. Aucune copie n\'est conservée ailleurs que sur votre appareil.</span>' +
+        '</div>' +
+        '<div style="display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid #e7e5e4;padding-top:8px">' +
+          '<button class="hl" data-a="data" style="border:none;background:none;padding:0 6px;min-height:44px;font:500 13px \'Instrument Sans\';color:#57534e;text-decoration:underline;text-underline-offset:3px">Gérer mes données</button>' +
+          '<a href="confidentialite.html" style="padding:0 6px;font:500 13px \'Instrument Sans\';color:#57534e;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center">Politique de confidentialité</a>' +
+        '</div>' +
+      '</div>' + notice;
+  }
+
+  function viewData() {
+    var del = state.delAsk
+      ? '<span style="font:400 13px/1.4 \'Instrument Sans\';color:#57534e;padding:0 6px">Toutes les prises enregistrées et tous les destinataires seront supprimés de cet appareil. Action irréversible.</span>' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button data-a="canceldel" style="height:48px;border:1px solid #d6d3d1;border-radius:12px;background:#fff;color:#1c1917;font:600 14px \'Instrument Sans\'">Annuler</button><button data-a="confdel" style="height:48px;border:none;border-radius:12px;background:#a3332a;color:#fff;font:600 14px \'Instrument Sans\'">Effacer</button></div>'
+      : '<button data-a="askdel" style="height:48px;border:1px solid #e7c4c0;border-radius:12px;background:#fff;color:#a3332a;font:600 14px \'Instrument Sans\'">Effacer toutes mes données</button>';
+    var wiped = state.wiped ? '<span role="status" style="font:500 13px \'Instrument Sans\';color:#57534e;padding:0 6px">Données effacées.</span>' : '';
+
+    return '<div style="padding:18px 20px 14px 16px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #e7e5e4">' +
+        '<button class="hl" data-a="backp" style="align-self:flex-start;border:none;background:none;font:500 15px \'Instrument Sans\';color:#57534e;min-height:44px;padding:0 6px">‹ Mes partages</button>' +
+        '<span style="font:400 32px/1.05 \'Instrument Serif\';padding-left:6px">Mes données</span>' +
+      '</div>' +
+      '<div style="flex:1;display:flex;flex-direction:column;gap:20px;padding:16px 16px calc(24px + env(safe-area-inset-bottom))">' +
+        '<div style="background:#fff;border:1px solid #e7e5e4;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px"><span style="font:600 15px \'Instrument Sans\'">Stockées uniquement sur cet appareil</span><span style="font:400 13px/1.5 \'Instrument Sans\';color:#57534e;text-wrap:pretty">Aucun compte, aucun serveur, aucune analyse ni publicité. Vos données ne quittent le téléphone que si vous décidez de les partager.</span></div>' +
+        '<a href="confidentialite.html" style="align-self:flex-start;padding:0 6px;font:500 13px \'Instrument Sans\';color:#57534e;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:flex;align-items:center">Politique de confidentialité</a>' +
+        '<div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid #e7e5e4;padding-top:16px">' + del + wiped + '</div>' +
+      '</div>';
+  }
+
+  /* ---------- Rendu ---------- */
+  var root = document.getElementById('root');
+  function render(resetScroll) {
+    var y = window.pageYOffset;
+    document.body.style.overflow = state.sheet ? 'hidden' : '';
+    root.innerHTML = state.screen === 'menu' ? viewMenu() : state.screen === 'data' ? viewData() : state.screen === 'partages' ? viewPartages() : viewSaisie();
+    window.scrollTo(0, resetScroll ? 0 : y);
+  }
+
+  root.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-a]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-a'), id = el.getAttribute('data-id'), v = el.getAttribute('data-v');
+    switch (a) {
+      case 'toggle': toggleTrack(id); break;
+      case 'start': start(); break;
+      case 'edit': go('menu'); break;
+      case 'add': add(id); break;
+      case 'rem': removeLast(id); break;
+      case 'undo': undo(); break;
+      case 'partages': go('partages'); break;
+      case 'data': go('data'); break;
+      case 'back': go('saisie'); break;
+      case 'backp': go('partages'); break;
+      case 'selrec': state.selRecipient = id; saveRecipients(); render(); break;
+      case 'rm': state.rmAsk = id; render(); break;
+      case 'confrm': removeRecipient(id); break;
+      case 'toggleadd': if (state.addOpen && state.editRec) { cancelEditRec(); } else { state.addOpen = !state.addOpen; render(); } break;
+      case 'saverec': submitForm(); break;
+      case 'pick': pickContacts(); break;
+      case 'mail': sendMail(); break;
+      case 'editrec': openEditRec(id); break;
+      case 'canceledit': cancelEditRec(); break;
+      case 'jday': state.jOff = Number(v); render(); break;
+      case 'jprev': if (state.jOff > -365) { state.jOff--; render(); } break;
+      case 'jnext': if (state.jOff < 0) { state.jOff++; render(); } break;
+      case 'jtoday': state.jOff = 0; render(); break;
+      case 'editlog': openEdit(Number(el.getAttribute('data-i'))); break;
+      case 'addlog': openAdd(); break;
+      case 'sheetbg': if (e.target === el) closeSheet(); break;
+      case 'sheetclose': closeSheet(); break;
+      case 'sheetsave': saveSheet(); break;
+      case 'sheetdel': deleteSheet(); break;
+      case 'per': state.shPeriod = v === 'all' ? 'all' : Number(v); render(); break;
+      case 'fmt': state.shFmt = v; render(); break;
+      case 'share': share(); break;
+      case 'askdel': state.delAsk = true; render(); break;
+      case 'canceldel': state.delAsk = false; render(); break;
+      case 'confdel': wipeAll(); break;
+    }
+  });
+  root.addEventListener('input', function (e) {
+    var f = e.target.getAttribute && e.target.getAttribute('data-f');
+    if (f && state.form.hasOwnProperty(f)) state.form[f] = e.target.value;
+    var sd = e.target.getAttribute && e.target.getAttribute('data-s');
+    if (sd && state.sheet) state.sheet[sd] = e.target.value;
+  });
+  root.addEventListener('change', function (e) {
+    if (e.target.id === 'vcf') { importVcf(e.target.files && e.target.files[0]); e.target.value = ''; }
+    var sd = e.target.getAttribute && e.target.getAttribute('data-s');
+    if (sd && state.sheet) state.sheet[sd] = e.target.value;
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && state.sheet) closeSheet(); });
+  document.addEventListener('touchstart', function () {}, { passive: true }); // active states sur iOS
+
+  function tick() {
+    state.now = Date.now();
+    var ae = document.activeElement;
+    if (state.screen !== 'menu' && !state.sheet && !(ae && ae.tagName === 'INPUT')) render();
+  }
+  setInterval(tick, 30000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tick(); });
+  window.addEventListener('pageshow', tick);
+
+  var SPLASH = '<div class="sky0"></div><div class="sky1"></div><div class="halo"></div><svg viewBox="10 0 340 740" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sp-lgA" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#25644a"/><stop offset=".55" stop-color="#4aa176"/><stop offset="1" stop-color="#93d8a8"/></linearGradient><linearGradient id="sp-lgB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2d7254"/><stop offset=".5" stop-color="#57b083"/><stop offset="1" stop-color="#a6e2b4"/></linearGradient><linearGradient id="sp-soilg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#85604c"/><stop offset=".35" stop-color="#5e4030"/><stop offset="1" stop-color="#3a271d"/></linearGradient><linearGradient id="sp-ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><filter id="sp-blur12" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="12"/></filter><filter id="sp-blur6"><feGaussianBlur stdDeviation="5"/></filter><filter id="sp-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0"/></filter><clipPath id="sp-soilclip"><path id="sp-soilp" d="M0 646 Q 90 628 180 640 T 360 634 V740 H0Z"/></clipPath></defs><g class="clouds"><ellipse class="cl c1" cx="90" cy="150" rx="70" ry="16" fill="#fff" opacity=".5" filter="url(#sp-blur12)"/><ellipse class="cl c2" cx="270" cy="250" rx="80" ry="14" fill="#fff" opacity=".42" filter="url(#sp-blur12)"/><ellipse class="cl c3" cx="150" cy="400" rx="90" ry="15" fill="#fff" opacity=".36" filter="url(#sp-blur12)"/></g><g class="rays" filter="url(#sp-blur6)"><path d="M180 -20 L40 600 L110 600Z" fill="url(#sp-ray)"/><path d="M180 -20 L150 600 L215 600Z" fill="url(#sp-ray)"/><path d="M180 -20 L250 600 L330 600Z" fill="url(#sp-ray)"/></g><path d="M0 646 Q 90 628 180 640 T 360 634 V740 H0Z" fill="url(#sp-soilg)"/><g clip-path="url(#sp-soilclip)"><rect x="0" y="600" width="360" height="140" filter="url(#sp-grain)" opacity=".9"/></g><path d="M0 646 Q 90 628 180 640 T 360 634" fill="none" stroke="#a37d66" stroke-width="1.6" opacity=".55"/><ellipse cx="180" cy="650" rx="30" ry="5" fill="#1d120c" opacity=".38"/><g transform="translate(164.8 648)"><path class="bl" style="--d:0.91s" d="M-2.2 0 Q 3.1 -12.6 7.6 -23.0 Q 4.7 -11.5 2.2 0Z" fill="#58a878"/></g><g transform="translate(293.6 648)"><path class="bl" style="--d:1.07s" d="M-2.2 0 Q 2.2 -7.0 5.5 -12.7 Q 3.8 -6.3 2.2 0Z" fill="#58a878"/></g><g transform="translate(273.8 648)"><path class="bl" style="--d:0.98s" d="M-2.2 0 Q -1.4 -6.2 -3.5 -11.3 Q 0.2 -5.7 2.2 0Z" fill="#3f8a63"/></g><g transform="translate(304.9 648)"><path class="bl" style="--d:1.37s" d="M-2.2 0 Q 0.7 -10.4 1.7 -18.9 Q 2.3 -9.4 2.2 0Z" fill="#58a878"/></g><g transform="translate(229.3 648)"><path class="bl" style="--d:1.25s" d="M-2.2 0 Q -2.5 -13.1 -6.2 -23.8 Q -0.9 -11.9 2.2 0Z" fill="#3f8a63"/></g><g transform="translate(40.2 648)"><path class="bl" style="--d:0.53s" d="M-2.2 0 Q 2.7 -5.8 6.8 -10.5 Q 4.3 -5.2 2.2 0Z" fill="#2f7455"/></g><g transform="translate(168.5 648)"><path class="bl" style="--d:0.71s" d="M-2.2 0 Q 2.5 -11.6 6.2 -21.0 Q 4.1 -10.5 2.2 0Z" fill="#2f7455"/></g><g transform="translate(114.1 648)"><path class="bl" style="--d:0.75s" d="M-2.2 0 Q -3.0 -7.7 -7.5 -14.1 Q -1.4 -7.0 2.2 0Z" fill="#2f7455"/></g><g transform="translate(339.2 648)"><path class="bl" style="--d:0.73s" d="M-2.2 0 Q 2.4 -13.2 6.1 -23.9 Q 4.0 -12.0 2.2 0Z" fill="#2f7455"/></g><g transform="translate(262.6 648)"><path class="bl" style="--d:1.19s" d="M-2.2 0 Q -3.4 -9.4 -8.5 -17.2 Q -1.8 -8.6 2.2 0Z" fill="#2f7455"/></g><g transform="translate(148.1 648)"><path class="bl" style="--d:1.26s" d="M-2.2 0 Q -0.8 -15.1 -2.0 -27.5 Q 0.8 -13.8 2.2 0Z" fill="#3f8a63"/></g><g transform="translate(20.2 648)"><path class="bl" style="--d:0.84s" d="M-2.2 0 Q 3.0 -7.1 7.4 -12.9 Q 4.6 -6.5 2.2 0Z" fill="#58a878"/></g><g transform="translate(246.8 648)"><path class="bl" style="--d:1.20s" d="M-2.2 0 Q 0.5 -11.4 1.2 -20.7 Q 2.1 -10.4 2.2 0Z" fill="#3f8a63"/></g><g transform="translate(106.3 648)"><path class="bl" style="--d:1.18s" d="M-2.2 0 Q -1.2 -6.2 -3.0 -11.2 Q 0.4 -5.6 2.2 0Z" fill="#58a878"/></g><g transform="translate(57.8 648)"><path class="bl" style="--d:0.92s" d="M-2.2 0 Q -2.9 -7.4 -7.2 -13.4 Q -1.3 -6.7 2.2 0Z" fill="#3f8a63"/></g><g transform="translate(175.8 648)"><path class="bl" style="--d:0.67s" d="M-2.2 0 Q -2.2 -13.7 -5.6 -24.9 Q -0.6 -12.5 2.2 0Z" fill="#2f7455"/></g><g transform="translate(254.2 648)"><path class="bl" style="--d:0.86s" d="M-2.2 0 Q 1.0 -6.5 2.6 -11.8 Q 2.6 -5.9 2.2 0Z" fill="#3f8a63"/></g><g transform="translate(336.8 648)"><path class="bl" style="--d:0.77s" d="M-2.2 0 Q 2.6 -5.5 6.6 -10.0 Q 4.2 -5.0 2.2 0Z" fill="#2f7455"/></g><g transform="translate(303.2 648)"><path class="bl" style="--d:1.08s" d="M-2.2 0 Q -0.8 -7.1 -1.9 -12.9 Q 0.8 -6.5 2.2 0Z" fill="#2f7455"/></g><g transform="translate(52.1 648)"><path class="bl" style="--d:0.51s" d="M-2.2 0 Q -2.1 -13.1 -5.2 -23.9 Q -0.5 -11.9 2.2 0Z" fill="#58a878"/></g><g transform="translate(215.3 648)"><path class="bl" style="--d:0.58s" d="M-2.2 0 Q -0.8 -15.0 -2.0 -27.3 Q 0.8 -13.6 2.2 0Z" fill="#3f8a63"/></g><g transform="translate(206.5 648)"><path class="bl" style="--d:1.06s" d="M-2.2 0 Q 0.7 -9.8 1.8 -17.9 Q 2.3 -8.9 2.2 0Z" fill="#58a878"/></g><g transform="translate(180 650)"><g class="sway"><path class="seg" pathLength="1" style="--d:0.250s;--l:0.212s" d="M0.00 -0.00 L1.27 -8.93 L2.40 -17.86 L3.39 -26.79 L4.21 -35.71" stroke="#2c694b" stroke-width="10.94"/><path class="seg" pathLength="1" style="--d:0.462s;--l:0.170s" d="M4.21 -35.71 L4.85 -44.64 L5.32 -53.57 L5.59 -62.50 L5.66 -71.43" stroke="#316e4f" stroke-width="10.43"/><path class="seg" pathLength="1" style="--d:0.633s;--l:0.157s" d="M5.66 -71.43 L5.53 -80.36 L5.21 -89.29 L4.70 -98.21 L4.00 -107.14" stroke="#367454" stroke-width="9.91"/><path class="seg" pathLength="1" style="--d:0.790s;--l:0.150s" d="M4.00 -107.14 L3.14 -116.07 L2.11 -125.00 L0.94 -133.93 L-0.36 -142.86" stroke="#3a7a58" stroke-width="9.40"/><path class="seg" pathLength="1" style="--d:0.940s;--l:0.144s" d="M-0.36 -142.86 L-1.76 -151.79 L-3.25 -160.71 L-4.80 -169.64 L-6.39 -178.57" stroke="#3f7f5c" stroke-width="8.89"/><path class="seg" pathLength="1" style="--d:1.084s;--l:0.140s" d="M-6.39 -178.57 L-7.99 -187.50 L-9.59 -196.43 L-11.15 -205.36 L-12.65 -214.29" stroke="#448560" stroke-width="8.37"/><path class="seg" pathLength="1" style="--d:1.223s;--l:0.136s" d="M-12.65 -214.29 L-14.07 -223.21 L-15.39 -232.14 L-16.58 -241.07 L-17.64 -250.00" stroke="#488a64" stroke-width="7.86"/><path class="seg" pathLength="1" style="--d:1.360s;--l:0.133s" d="M-17.64 -250.00 L-18.54 -258.93 L-19.26 -267.86 L-19.81 -276.79 L-20.17 -285.71" stroke="#4d9069" stroke-width="7.34"/><path class="seg" pathLength="1" style="--d:1.493s;--l:0.131s" d="M-20.17 -285.71 L-20.33 -294.64 L-20.29 -303.57 L-20.06 -312.50 L-19.64 -321.43" stroke="#51956d" stroke-width="6.83"/><path class="seg" pathLength="1" style="--d:1.624s;--l:0.129s" d="M-19.64 -321.43 L-19.02 -330.36 L-18.23 -339.29 L-17.28 -348.21 L-16.17 -357.14" stroke="#569b71" stroke-width="6.31"/><path class="seg" pathLength="1" style="--d:1.753s;--l:0.127s" d="M-16.17 -357.14 L-14.93 -366.07 L-13.57 -375.00 L-12.12 -383.93 L-10.59 -392.86" stroke="#5ba075" stroke-width="5.80"/><path class="seg" pathLength="1" style="--d:1.879s;--l:0.125s" d="M-10.59 -392.86 L-9.02 -401.79 L-7.42 -410.71 L-5.82 -419.64 L-4.24 -428.57" stroke="#5fa679" stroke-width="5.29"/><path class="seg" pathLength="1" style="--d:2.004s;--l:0.124s" d="M-4.24 -428.57 L-2.71 -437.50 L-1.25 -446.43 L0.12 -455.36 L1.37 -464.29" stroke="#64ac7e" stroke-width="4.77"/><path class="seg" pathLength="1" style="--d:2.128s;--l:0.122s" d="M1.37 -464.29 L2.50 -473.21 L3.47 -482.14 L4.27 -491.07 L4.90 -500.00" stroke="#69b182" stroke-width="4.26"/><circle cx="5.53" cy="-60.00" r="6.46" fill="#326f50" class="nd" style="--d:0.630s"/><circle cx="2.70" cy="-120.00" r="5.92" fill="#3a7957" class="nd" style="--d:0.895s"/><circle cx="-6.65" cy="-180.00" r="5.38" fill="#41825e" class="nd" style="--d:1.139s"/><circle cx="-16.45" cy="-240.00" r="4.84" fill="#498b65" class="nd" style="--d:1.372s"/><circle cx="-20.33" cy="-300.00" r="4.30" fill="#51956c" class="nd" style="--d:1.596s"/><circle cx="-15.78" cy="-360.00" r="3.76" fill="#599e73" class="nd" style="--d:1.813s"/><circle cx="-5.75" cy="-420.00" r="3.22" fill="#61a87b" class="nd" style="--d:2.025s"/><g transform="translate(5.53 -60.00) rotate(-20) scale(0.984)"><g class="lf" style="--d:0.630s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgA)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g><g transform="translate(2.70 -120.00) scale(-1 1) rotate(-34) scale(0.918)"><g class="lf" style="--d:0.895s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgB)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g><g transform="translate(-6.65 -180.00) rotate(-14) scale(0.852)"><g class="lf" style="--d:1.139s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgA)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g><g transform="translate(-16.45 -240.00) scale(-1 1) rotate(-30) scale(0.786)"><g class="lf" style="--d:1.372s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgB)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g><g transform="translate(-20.33 -300.00) rotate(-22) scale(0.720)"><g class="lf" style="--d:1.596s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgA)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g><g transform="translate(-15.78 -360.00) scale(-1 1) rotate(-38) scale(0.654)"><g class="lf" style="--d:1.813s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgB)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g><g transform="translate(-5.75 -420.00) rotate(-26) scale(0.588)"><g class="lf" style="--d:2.025s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgA)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g><g transform="translate(4.90 -500.00) rotate(-95) scale(0.5)"><g class="lf" style="--d:2.540s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgB)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g><g transform="translate(4.90 -500.00) rotate(-62) scale(0.34)"><g class="lf" style="--d:2.540s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgB)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g><g transform="translate(4.90 -500.00) rotate(-128) scale(0.34)"><g class="lf" style="--d:2.540s"><g transform="translate(13 -3)"><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="url(#sp-lgB)"/><path d="M0 0 C10 -27 54 -41 100 -4 Q 50 -8 0 0Z" fill="#fff" opacity=".13"/><path d="M0 0 Q 50 -8 100 -4 C56 23 14 21 0 0Z" fill="#0a3a28" opacity=".14"/><path d="M18.0 -2.5 q 16.9 -9.5 33.9 -21.0 M18.0 -2.5 q 16.9 7.5 32.2 16.9 M34.0 -4.1 q 14.2 -8.0 28.4 -17.6 M34.0 -4.1 q 14.2 6.3 27.0 14.2 M50.0 -5.0 q 11.5 -6.4 23.0 -14.3 M50.0 -5.0 q 11.5 5.1 21.8 11.5 M66.0 -5.3 q 8.8 -4.9 17.6 -10.9 M66.0 -5.3 q 8.8 3.9 16.7 8.8 M80.0 -5.1 q 6.4 -3.6 12.8 -7.9 M80.0 -5.1 q 6.4 2.8 12.2 6.4 " fill="none" stroke="#14452f" stroke-width=".9" stroke-linecap="round" opacity=".38"/><path d="M0 0 Q 50 -8 100 -4" fill="none" stroke="#14452f" stroke-width="1.8" stroke-linecap="round" opacity=".55"/><path d="M0 0 C10 -27 54 -41 100 -4 C56 23 14 21 0 0Z" fill="none" stroke="#12402b" stroke-width=".8" opacity=".35"/></g><path d="M0 0 Q 7 -1 13 -3" fill="none" stroke="#2f6e50" stroke-width="2.4" stroke-linecap="round"/></g></g></g></g><circle class="pp" cx="127.8" cy="408.6" r="2.7" style="--d:1.66s;--x:-3px"/><circle class="pp" cx="197.8" cy="333.9" r="1.8" style="--d:2.23s;--x:6px"/><circle class="pp" cx="132.2" cy="419.8" r="2.3" style="--d:2.32s;--x:-3px"/><circle class="pp" cx="177.6" cy="271.2" r="1.5" style="--d:1.63s;--x:0px"/><circle class="pp" cx="145.7" cy="449.8" r="2.0" style="--d:2.00s;--x:11px"/><circle class="pp" cx="178.7" cy="390.4" r="2.9" style="--d:2.67s;--x:-10px"/><circle class="pp" cx="177.1" cy="426.4" r="2.4" style="--d:1.59s;--x:-8px"/><circle class="pp" cx="238.1" cy="452.2" r="1.5" style="--d:1.99s;--x:-7px"/><circle class="pp" cx="116.5" cy="326.1" r="2.2" style="--d:2.67s;--x:-11px"/><circle class="pp" cx="129.4" cy="371.6" r="1.9" style="--d:2.38s;--x:1px"/><circle class="pp" cx="242.6" cy="409.3" r="2.9" style="--d:2.07s;--x:-4px"/></svg><div class="vig"></div><div class="word"><span class="w1">Taddia</span><span class="w2">Un jour après l’autre</span></div>';
+
+  render(true);
+
+  /* ---------- Écran d'ouverture : à la 1re ouverture, puis toutes les 10 ouvertures ---------- */
+  (function () {
+    var force = /splash/.test(location.hash), demo = /demo=/.test(location.hash), n = 0;
+    try {
+      n = (parseInt(localStorage.getItem('consonote-opens'), 10) || 0) + 1;
+      if (!demo) localStorage.setItem('consonote-opens', String(n));
+    } catch (e) {}
+    if (demo || !(force || n % 10 === 1)) return;
+    var el = document.createElement('div');
+    el.id = 'splash'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = SPLASH;
+    document.body.appendChild(el);
+    void el.offsetWidth;
+    el.className = 'play';
+    var done = false;
+    function close() { if (done) return; done = true; el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500); }
+    el.addEventListener('click', close);
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(close, calm ? 1200 : 3000);
+  })();
+
+  /* ---------- Hors ligne ---------- */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>

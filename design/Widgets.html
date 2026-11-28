@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taddia — Widgets</title>
+<link rel="stylesheet" href="consonote/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#ebe7e0;color:#1d1b18;font-family:'Instrument Sans',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font-family:inherit;cursor:pointer;border:none;padding:0;background:none;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:2px solid #2a78d6;outline-offset:2px}
+main{padding:32px 28px 72px;display:flex;flex-direction:column;gap:36px;max-width:1100px}
+h1{margin:0;font:400 40px/1.05 'Instrument Serif',serif}
+h2{margin:0;font:600 11px 'Instrument Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.55)}
+.lead{margin:8px 0 0;font:400 14px/1.5 'Instrument Sans',system-ui,sans-serif;color:rgba(0,0,0,.6);max-width:660px}
+.group{display:flex;flex-direction:column;gap:14px}
+.wall{border-radius:32px;padding:26px;display:flex;flex-wrap:wrap;gap:34px 30px;align-items:flex-start;background:linear-gradient(150deg,#cfe3dc 0%,#e4d9c9 55%,#e9c9c2 100%)}
+.item{display:flex;flex-direction:column;gap:10px}
+.cap{display:flex;flex-direction:column;gap:2px;font:500 13px/1.3 'Instrument Sans',system-ui,sans-serif;max-width:338px}
+.cap b{font-weight:600}
+.cap span{font:400 12px/1.45 'Instrument Sans',system-ui,sans-serif;color:rgba(0,0,0,.6)}
+.size{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);border-radius:5px;align-self:flex-start;margin-bottom:4px}
+
+/* ---- widgets (écran d'accueil) ---- */
+.w{background:#fafaf9;border:1px solid rgba(0,0,0,.06);border-radius:22px;box-shadow:0 8px 22px rgba(28,25,23,.14);overflow:hidden;color:#1c1917}
+.w-s{width:158px;height:158px;padding:12px}
+.w-m{width:338px;height:158px;padding:12px 14px}
+.w-l{width:338px;height:354px;padding:14px}
+.dot{flex:none;width:9px;height:9px;border-radius:50%;display:inline-block}
+.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+.plus{flex:none;display:grid;place-items:center;background:#1c1917;color:#fafaf9;font:400 22px/1 'Instrument Sans',sans-serif}
+.plus:active{transform:scale(.94)}
+.minus{flex:none;display:grid;place-items:center;background:#fff;border:1px solid #a8a29e;color:#1c1917;font:400 22px/1 'Instrument Sans',sans-serif}
+.minus:active{transform:scale(.94)}
+.minus[aria-disabled=true]{border-color:#e7e5e4;color:#d6d3d1;cursor:default}
+.minus[aria-disabled=true]:active{transform:none}
+
+.single{display:flex;flex-direction:column;justify-content:space-between}
+.single .top{display:flex;align-items:center;gap:7px;font:600 14px 'Instrument Sans'}
+.single .big{font:600 46px/1 'IBM Plex Mono',monospace;letter-spacing:-.02em}
+.single .acts{display:grid;grid-template-columns:44px 1fr;gap:6px}
+.single .plus{height:40px;border-radius:12px;width:100%}
+.single .minus{height:40px;border-radius:12px;width:44px}
+.single .sub{font:400 11px 'Instrument Sans';color:#78716c;margin-top:2px}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:4px;padding:6px}
+.cell{background:#f0efed;border-radius:14px;padding:7px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;position:relative;min-width:0}
+.cell .hit{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:14px;z-index:1}
+.cell .hit:active{background:rgba(0,0,0,.06)}
+.cell .cnt{font:600 22px/1 'IBM Plex Mono',monospace;position:relative;pointer-events:none}
+.cell .bt{display:flex;align-items:center;justify-content:space-between;gap:3px;position:relative}
+.cell .lb{position:relative;font:500 10.5px/1.2 'Instrument Sans';color:#44403c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px;pointer-events:none;min-width:0}
+.cell .pl{position:absolute;right:6px;top:6px;width:20px;height:20px;border-radius:50%;background:#1c1917;color:#fafaf9;display:grid;place-items:center;font:400 15px/1 'Instrument Sans';pointer-events:none;z-index:0}
+.cell .mn{position:absolute;right:6px;top:29px;z-index:2;flex:none;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid #a8a29e;color:#1c1917;display:grid;place-items:center;font:400 15px/1 'Instrument Sans'}
+.cell .mn[aria-disabled=true]{border-color:#e7e5e4;color:#d6d3d1}
+
+.hd{display:flex;justify-content:space-between;align-items:baseline;font:600 11px 'Instrument Sans';letter-spacing:.08em;text-transform:uppercase;color:#78716c}
+.hd .t{font:400 20px/1 'Instrument Serif',serif;letter-spacing:0;text-transform:none;color:#1c1917}
+.rows{display:flex;flex-direction:column;margin-top:6px}
+.r{display:grid;grid-template-columns:10px 1fr auto auto auto;gap:9px;align-items:center;border-bottom:1px solid #f0efed}
+.r:last-child{border-bottom:none}
+.r .nm{font:600 14px 'Instrument Sans';white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r .ct{font:600 18px 'IBM Plex Mono',monospace;min-width:22px;text-align:right}
+.w-m .r{height:34px}
+.w-m .plus,.w-m .minus{width:30px;height:28px;border-radius:9px;font-size:19px}
+.w-l .r{height:40px}
+.w-l .plus,.w-l .minus{width:34px;height:30px;border-radius:10px;font-size:20px}
+.more{font:500 11px 'Instrument Sans';color:#78716c;text-transform:none;letter-spacing:0}
+.trend{margin-top:auto;border-top:1px solid #e7e5e4;padding-top:8px;display:flex;flex-direction:column;gap:6px}
+.trend .days{display:grid;grid-template-columns:62px 1fr;gap:6px;font:600 10px 'Instrument Sans';letter-spacing:.08em;text-transform:uppercase;color:#78716c}
+.trend .days div{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;letter-spacing:0;font-weight:400}
+.trend .tr{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:end}
+.trend .tr span{font:500 11px 'Instrument Sans';color:#44403c;padding-bottom:1px}
+.trend .bars{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;align-items:end;height:24px}
+.trend .bars i{display:block;border-radius:2px}
+.w-l{display:flex;flex-direction:column}
+
+/* ---- écran verrouillé ---- */
+.lock{width:338px;border-radius:32px;padding:30px 20px 26px;background:linear-gradient(165deg,#2b2f48 0%,#6b4e71 58%,#d98f6b 100%);color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;box-shadow:0 8px 22px rgba(28,25,23,.18)}
+.lock .date{font:500 15px 'Instrument Sans';opacity:.85}
+.lock .inline{font:500 14px 'Instrument Sans';opacity:.95;margin-bottom:-2px;display:flex}
+.lock .inline{align-items:center;gap:2px}
+.lock .inline button{font:inherit;padding:6px 8px;border-radius:8px}
+.lock .inline button[aria-disabled=true]{opacity:.4}
+.lock .inline button:active{background:rgba(255,255,255,.2)}
+.lock .time{font:500 78px/1 'Instrument Sans';letter-spacing:-.03em;margin:2px 0 18px}
+.lock .wrow{display:flex;gap:10px;align-items:center}
+.lw{background:rgba(255,255,255,.2);border-radius:18px;color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.lw:active{background:rgba(255,255,255,.32)}
+.lw.c{width:72px;height:72px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;position:relative}
+.lw.c:active{background:rgba(255,255,255,.32)}
+.lw.c .n{font:600 22px/1 'IBM Plex Mono',monospace}
+.lw.c .l{font:500 10px 'Instrument Sans';opacity:.85}
+.lw.c .p{position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;color:#2b2f48;display:grid;place-items:center;font:600 13px/1 'Instrument Sans'}
+.lw.c .m{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:transparent;border:1px solid rgba(255,255,255,.75);color:#fff;display:grid;place-items:center;font:600 13px/1 'Instrument Sans';z-index:2}
+.lw.c .m[aria-disabled=true]{opacity:.35}
+.lw.c .hit{position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;z-index:1}
+.lw.c .n,.lw.c .l,.lw.c .p{pointer-events:none}
+.lw.c .p{z-index:0}
+.lw.rect{width:160px;height:72px;padding:10px 12px;display:flex;flex-direction:column;justify-content:center;gap:3px;text-align:left}
+.lw.rect .a{font:600 13px 'Instrument Sans'}
+.lw.rect .b{font:400 12px 'Instrument Sans';opacity:.9;display:flex;gap:10px}
+.lw.rect .b b{font:600 12px 'IBM Plex Mono',monospace}
+.lockcap{display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start}
+
+/* ---- confirmation ---- */
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#1c1917;color:#fafaf9;border-radius:12px;padding:4px 8px 4px 16px;display:none;align-items:center;gap:16px;font:500 14px 'Instrument Sans';z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#toast.on{display:flex}
+#toast button{font:600 14px 'Instrument Sans';text-decoration:underline;min-height:44px;padding:0 8px}
+.hint{display:inline-block;margin-top:10px;font:400 12px/1.4 'Instrument Sans';color:rgba(0,0,0,.55)}
+.hint button{text-decoration:underline;font:inherit}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Widgets Taddia</h1>
+<p class="lead">Saisir une prise en un tap, sans ouvrir l'application : chaque tap sur « + » enregistre l'heure exacte, et « − » retire la dernière prise en cas d'erreur. Seuls les suivis choisis dans l'app apparaissent. Les maquettes sont interactives et partagent les mêmes données, comme dans l'app.</p>
+<span class="hint">Essayez de toucher les « + » et les « − ». <button id="reset" type="button">Réinitialiser les compteurs</button></span>
+</header>
+
+<section class="group">
+<h2>Écran d'accueil</h2>
+<div class="wall">
+  <div class="item"><span class="size">Petit · 2×2</span><div id="w-s1"></div><div class="cap"><b>Une seule substance</b><span>Boutons « − » et « + » pour la substance que l'on note le plus souvent. Le choix se fait en appuyant longuement sur le widget.</span></div></div>
+  <div class="item"><span class="size">Petit · 2×2</span><div id="w-s2"></div><div class="cap"><b>Quatre suivis</b><span>Un tap sur la case = +1 avec l'heure, et un petit « − » pour corriger. Affiche les 4 premiers suivis.</span></div></div>
+  <div class="item"><span class="size">Moyen · 4×2</span><div id="w-m"></div><div class="cap"><b>Trois suivis en liste</b><span>Boutons « − » et « + » autour du compteur du jour, pour chaque ligne. Les autres suivis restent accessibles dans l'app.</span></div></div>
+  <div class="item"><span class="size">Grand · 4×4</span><div id="w-l"></div><div class="cap"><b>Quatre suivis et tendance 7 jours</b><span>Compteurs, boutons « − » et « + » et petites barres des sept derniers jours.</span></div></div>
+</div>
+</section>
+
+<section class="group">
+<h2>Écran verrouillé</h2>
+<div class="lockcap">
+  <div class="item">
+    <span class="size">Circulaire · Rectangulaire · En ligne</span>
+    <div class="lock">
+      <div class="date">Vendredi 27 novembre</div>
+      <div class="inline" id="lw-inline"></div>
+      <div class="time" id="lw-time">14:32</div>
+      <div class="wrow" id="lw-row"></div>
+    </div>
+  </div>
+  <div class="cap" style="max-width:300px;padding-top:30px"><b>Saisie depuis l'écran verrouillé</b><span>Un widget circulaire par substance (un tap = +1, « − » dans le coin), un widget rectangulaire qui résume deux suivis et une ligne de texte au-dessus de l'heure.</span></div>
+</div>
+</section>
+</main>
+
+<div id="toast" role="status" aria-live="polite"><span id="toast-t"></span><button id="undo" type="button">Annuler</button></div>
+
+<script>
+(function () {
+  'use strict';
+  var SUBS = [
+    { id: 'c',   name: 'Tabac',          short: 'Cigarette', color: '#9fd8c8', past: [11, 9, 8, 10, 7, 9] },
+    { id: 'a',   name: 'Alcool',         short: 'Verre',     color: '#a5b4fc', past: [0, 2, 1, 0, 4, 3] },
+    { id: 'caf', name: 'Caféine',        short: 'Caféine',   color: '#e7c29a', past: [3, 2, 3, 4, 2, 3] },
+    { id: 'jeu', name: 'Jeux d’argent',  short: 'Session',   color: '#f3b3d9', past: [0, 1, 0, 0, 1, 0] },
+    { id: 'can', name: 'Cannabis',       short: 'Cannabis',  color: '#b5d6a7', past: [1, 0, 2, 1, 0, 1] },
+    { id: 'sed', name: 'Sédatifs',       short: 'Comprimé',  color: '#c3ccd6', past: [1, 1, 0, 1, 1, 1] }
+  ];
+  var START = { c: 4, a: 1, caf: 3, can: 0, jeu: 0, sed: 0 };
+  var counts = Object.assign({}, START), lastAt = { c: '14:02', a: '12:10', caf: '07:52' };
+  var lastAction = null, toastTimer = null;
+  var DAYS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
+
+  function by(id) { return SUBS.filter(function (s) { return s.id === id; })[0]; }
+  function hm() { return new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); }
+  function plus(id, cls) { return '<button class="plus ' + (cls || '') + '" data-add="' + id + '" aria-label="Ajouter : ' + by(id).name + '">+</button>'; }
+  function minus(id) { return '<button class="minus" data-sub="' + id + '" aria-label="Retirer : ' + by(id).name + '"' + (counts[id] ? '' : ' aria-disabled="true"') + '>−</button>'; }
+
+  function small1() {
+    var s = by('c');
+    return '<div class="w w-s single"><div><div class="top"><span class="dot" style="background:' + s.color + '"></span>' + s.name + '</div><div class="sub">' + (lastAt.c ? 'Dernière prise à ' + lastAt.c : 'Aucune prise') + '</div></div>' +
+      '<div class="big">' + counts.c + '</div><div class="acts">' + minus('c') + plus('c') + '</div></div>';
+  }
+  function small2() {
+    return '<div class="w w-s grid">' + SUBS.slice(0, 4).map(function (s) {
+      return '<div class="cell"><button class="hit" data-add="' + s.id + '" aria-label="Ajouter : ' + s.name + '"></button><span class="cnt">' + counts[s.id] + '</span><span class="pl">+</span>' +
+        '<button class="mn" data-sub="' + s.id + '" aria-label="Retirer : ' + s.name + '"' + (counts[s.id] ? '' : ' aria-disabled="true"') + '>−</button>' +
+        '<span class="lb"><span class="dot" style="background:' + s.color + ';width:6px;height:6px"></span>' + s.name.replace('Jeux d’argent', 'Jeux') + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function rows(list) {
+    return '<div class="rows">' + list.map(function (s) {
+      return '<div class="r"><span class="dot" style="background:' + s.color + '"></span><span class="nm">' + s.name + '</span>' + minus(s.id) + '<span class="ct">' + counts[s.id] + '</span>' + plus(s.id) + '</div>';
+    }).join('') + '</div>';
+  }
+  function medium() {
+    return '<div class="w w-m"><div class="hd"><span class="t">Aujourd’hui</span><span class="more">+' + (SUBS.length - 3) + ' autres</span></div>' + rows(SUBS.slice(0, 3)) + '</div>';
+  }
+  function large() {
+    var list = SUBS.slice(0, 4), d = new Date();
+    var labels = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<span>' + DAYS[new Date(d.getFullYear(), d.getMonth(), d.getDate() - (6 - i)).getDay()] + '</span>'; }).join('');
+    var tr = list.slice(0, 2).map(function (s) {
+      var vals = s.past.concat([counts[s.id]]), mx = Math.max.apply(null, [1].concat(vals));
+      return '<div class="tr"><span>' + s.name + '</span><div class="bars">' + vals.map(function (v, i) {
+        return '<i style="height:' + (v ? Math.max(3, v / mx * 22) : 2) + 'px;background:' + (v ? s.color : '#e7e5e4') + ';opacity:' + (i === 6 ? 1 : 0.6) + '"></i>';
+      }).join('') + '</div></div>';
+    }).join('');
+    return '<div class="w w-l"><div class="hd"><span class="t">Aujourd’hui</span><span class="more">' + d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' }) + '</span></div>' +
+      rows(list) + '<div class="more" style="margin-top:6px">+' + (SUBS.length - 4) + ' autres suivis dans l’app</div>' +
+      '<div class="trend"><div class="days"><span>7 jours</span><div>' + labels + '</div></div>' + tr + '</div></div>';
+  }
+  function lock() {
+    document.getElementById('lw-time').textContent = hm();
+    document.getElementById('lw-inline').innerHTML = '<button data-sub="c" aria-label="Retirer : Tabac"' + (counts.c ? '' : ' aria-disabled="true"') + '>−1</button><span>Tabac ' + counts.c + ' · dernière ' + (lastAt.c || '—') + '</span><button data-add="c" aria-label="Ajouter : Tabac">+1</button>';
+    document.getElementById('lw-row').innerHTML =
+      ['c', 'a'].map(function (id) {
+        var s = by(id);
+        return '<div class="lw c"><button class="hit" data-add="' + id + '" aria-label="Ajouter : ' + s.name + '"></button><span class="n">' + counts[id] + '</span><span class="l">' + s.name + '</span><span class="p">+</span><button class="m" data-sub="' + id + '" aria-label="Retirer : ' + s.name + '"' + (counts[id] ? '' : ' aria-disabled="true"') + '>−</button></div>';
+      }).join('') +
+      '<div class="lw rect" role="group" aria-label="Résumé du jour"><span class="a">Aujourd’hui</span><span class="b"><span>Tabac <b>' + counts.c + '</b></span><span>Alcool <b>' + counts.a + '</b></span></span><span class="b"><span>Caféine <b>' + counts.caf + '</b></span></span></div>';
+  }
+  function render() {
+    document.getElementById('w-s1').innerHTML = small1();
+    document.getElementById('w-s2').innerHTML = small2();
+    document.getElementById('w-m').innerHTML = medium();
+    document.getElementById('w-l').innerHTML = large();
+    lock();
+  }
+
+  function showToast(text) {
+    document.getElementById('toast-t').textContent = text;
+    document.getElementById('toast').className = 'on';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { document.getElementById('toast').className = ''; lastAction = null; }, 4000);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target : null;
+    var sb = t && t.closest('[data-sub]');
+    if (sb) {
+      var sid = sb.getAttribute('data-sub');
+      if (counts[sid] > 0) {
+        counts[sid]--; lastAction = { id: sid, type: 'sub' };
+        render(); showToast('Retiré · ' + by(sid).short);
+      }
+      return;
+    }
+    var b = t && t.closest('[data-add]');
+    if (b) {
+      var id = b.getAttribute('data-add'), prev = lastAt[id];
+      counts[id]++; lastAt[id] = hm(); lastAction = { id: id, prev: prev, type: 'add' };
+      render(); showToast('Noté · ' + by(id).short + ' · ' + lastAt[id]);
+      return;
+    }
+    if (e.target.id === 'undo' && lastAction) {
+      if (lastAction.type === 'sub') counts[lastAction.id]++;
+      else { counts[lastAction.id]--; lastAt[lastAction.id] = lastAction.prev; }
+      lastAction = null;
+      document.getElementById('toast').className = ''; render();
+    }
+    if (e.target.id === 'reset') { counts = Object.assign({}, START); lastAt = { c: '14:02', a: '12:10', caf: '07:52' }; lastAction = null; document.getElementById('toast').className = ''; render(); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>

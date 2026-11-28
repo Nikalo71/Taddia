@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Taddia — Écrans</title>
+<link rel="stylesheet" href="consonote/fonts.css">
+<style>
+html,body{margin:0;background:#ebe7e0;color:#1d1b18;font-family:'Instrument Sans',system-ui,sans-serif}
+main{padding:32px 28px 56px;display:flex;flex-direction:column;gap:28px}
+h1{margin:0;font:400 40px/1.05 'Instrument Serif',serif}
+.lead{margin:6px 0 0;font:400 14px/1.5 'Instrument Sans',system-ui,sans-serif;color:rgba(0,0,0,.6);max-width:640px}
+h2{margin:0;font:600 11px 'Instrument Sans',system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.55)}
+.group{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;flex-wrap:wrap;gap:36px;align-items:flex-start}
+.item{display:flex;flex-direction:column;gap:10px;width:395px}
+.cap{display:flex;align-items:baseline;gap:8px;font:500 13px/1.3 'Instrument Sans',system-ui,sans-serif}
+.n{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);border-radius:5px}
+.tag{font:600 10px 'Instrument Sans',system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:2px 7px;border-radius:5px;background:#1c1917;color:#fafaf9}
+.tag.mod{background:#e7e5e4;color:#1c1917}
+.phone{width:395px;height:800px;box-sizing:border-box;border-radius:48px;background:#1c1917;padding:10px;box-shadow:0 20px 50px rgba(28,25,23,.18)}
+.phone iframe{width:100%;height:100%;border:0;border-radius:38px;background:#fafaf9;display:block}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Taddia</h1>
+<p class="lead">Toutes les pages de l'application, de l'écran d'ouverture aux widgets, tels qu'ils fonctionnent (données fictives, rien n'est enregistré). « Nouveau » signale les écrans ajoutés, « Modifié » ceux qui ont changé depuis la version 5.</p>
+</header>
+
+<section class="group">
+<h2>Au quotidien</h2>
+<div class="row">
+<div class="item"><div class="cap"><span class="n">0</span>Écran d'ouverture <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Écran d'ouverture" src="consonote/index.html#splash"></iframe></div></div>
+<div class="item"><div class="cap"><span class="n">1</span>Choix des suivis</div><div class="phone"><iframe title="Choix des suivis" src="consonote/index.html#demo=menu"></iframe></div></div>
+<div class="item"><div class="cap"><span class="n">2</span>Aujourd'hui <span class="tag mod">Modifié</span></div><div class="phone"><iframe title="Aujourd'hui" src="consonote/index.html#demo=saisie"></iframe></div></div>
+<div class="item"><div class="cap"><span class="n">3</span>Journal d'un jour passé <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Journal d'un jour passé" src="consonote/index.html#demo=past"></iframe></div></div>
+</div>
+</section>
+
+<section class="group">
+<h2>Corriger une saisie</h2>
+<div class="row">
+<div class="item"><div class="cap"><span class="n">4</span>Modifier une prise <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Modifier une prise" src="consonote/index.html#demo=edit"></iframe></div></div>
+<div class="item"><div class="cap"><span class="n">5</span>Ajouter une prise manuellement <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Ajouter une prise" src="consonote/index.html#demo=prise-ajout"></iframe></div></div>
+</div>
+</section>
+
+<section class="group">
+<h2>Mes partages</h2>
+<div class="row">
+<div class="item"><div class="cap"><span class="n">6</span>Mes partages <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Mes partages" src="consonote/index.html#demo=partages"></iframe></div></div>
+<div class="item"><div class="cap"><span class="n">7</span>Ajouter un destinataire <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Ajouter un destinataire" src="consonote/index.html#demo=ajout"></iframe></div></div>
+<div class="item"><div class="cap"><span class="n">8</span>Modifier un destinataire <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Modifier un destinataire" src="consonote/index.html#demo=modifier-dest"></iframe></div></div>
+</div>
+</section>
+
+<section class="group">
+<h2>Données et confidentialité</h2>
+<div class="row">
+<div class="item"><div class="cap"><span class="n">9</span>Mes données <span class="tag mod">Modifié</span></div><div class="phone"><iframe title="Mes données" src="consonote/index.html#demo=donnees"></iframe></div></div>
+<div class="item"><div class="cap"><span class="n">10</span>Politique de confidentialité <span class="tag mod">Modifié</span></div><div class="phone"><iframe title="Politique de confidentialité" src="consonote/confidentialite.html"></iframe></div></div>
+</div>
+</section>
+
+<section class="group">
+<h2>Widgets : écran d'accueil et écran verrouillé <span class="tag">Nouveau</span></h2>
+<div style="width:900px;max-width:100%;height:1510px;border-radius:28px;overflow:hidden;background:#ebe7e0;box-shadow:0 20px 50px rgba(28,25,23,.12)"><iframe title="Widgets" src="Widgets%20Consonote.html" style="width:100%;height:100%;border:0;display:block"></iframe></div>
+</section>
+</main>
+</body>
+</html>
