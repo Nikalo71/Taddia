@@ -11,13 +11,14 @@ Taddia est un carnet d'auto-observation pour noter, en un geste, ses consommatio
 | Dossier | Rôle |
 |---|---|
 | `docs/` | L'application (PWA : HTML, CSS et JS sans dépendance, polices et icônes incluses). C'est ce dossier qui est mis en ligne. |
-| `design/` | Maquettes, widgets, propositions et vidéo de l'écran d'ouverture, source de l'icône. |
+| `design/` | Maquettes, galerie des écrans, widgets, écran d'ouverture (page et vidéo), source de l'icône. |
 
 ## Fonctions
 
 - Choix des suivis, saisie en un tap avec l'heure, journal du jour et des jours passés, modification et suppression d'une prise.
 - Partage d'un résumé (texte ou CSV) vers un destinataire (« Mes partages »), export et effacement des données (« Mes données »).
-- Écran d'ouverture court (Ascension) à la 1re ouverture, puis une ouverture sur dix.
+- Écran d'ouverture court (la graine qui devient une pousse) à la 1re ouverture, puis une ouverture sur dix.
+- Avertissement obligatoire au premier lancement : Taddia est une application de suivi personnel, non médicale (bouton centré, apparaît 2 s après la fin de l'animation).
 - Fonctionne hors ligne une fois installée. Politique de confidentialité incluse (`docs/confidentialite.html`).
 
 ## Mettre en ligne (GitHub Pages)
@@ -36,7 +37,10 @@ Les widgets d'écran d'accueil et d'écran verrouillé ne sont que des maquettes
 
 ## Versions
 
-- **1.06** : écran d'ouverture Ascension intégré.
+- **1.09** : nettoyage du projet (propositions et fichiers devenus inutiles supprimés).
+- 1.08 : pause de 2 s avant le bouton de l'avertissement.
+- 1.07 : avertissement obligatoire « application non médicale » au premier lancement ; écran d'ouverture avec graine, terre relevée.
+- 1.06 : écran d'ouverture Ascension intégré.
 - 1.05 : accroche « Un jour après l'autre ».
 - 1.04 : icône pousse sur ciel bleu.
 - 1.0x : renommage en Taddia, widgets avec « − » et « + », Mes partages, entrées modifiables.

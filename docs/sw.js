@@ -1,6 +1,6 @@
 /* Taddia — service worker : fonctionnement hors ligne.
    Les fichiers de l'application sont mis en cache ; les données de l'utilisateur ne passent jamais par ici. */
-const CACHE = 'taddia-v9';
+const CACHE = 'taddia-v13';
 const SHELL = [
   './',
   'index.html',

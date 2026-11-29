@@ -32,7 +32,8 @@ h2{margin:0;font:600 11px 'Instrument Sans',system-ui,sans-serif;letter-spacing:
 <section class="group">
 <h2>Au quotidien</h2>
 <div class="row">
-<div class="item"><div class="cap"><span class="n">0</span>Écran d'ouverture <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Écran d'ouverture" src="consonote/index.html#splash"></iframe></div></div>
+<div class="item"><div class="cap"><span class="n">0</span>Écran d'ouverture <span class="tag">Nouveau</span></div><div class="phone"><iframe id="spl" title="Écran d'ouverture" src="consonote/index.html#splash"></iframe></div><button id="splre" type="button" style="align-self:flex-start;border:1px solid #cfc9c0;background:#fff;border-radius:10px;padding:0 14px;min-height:40px;font:600 13px 'Instrument Sans',system-ui,sans-serif;color:#1c1917;cursor:pointer">↻ Rejouer l'écran d'ouverture</button></div>
+<div class="item"><div class="cap"><span class="n">0b</span>Avertissement au premier lancement <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Avertissement au premier lancement" src="consonote/index.html#gate"></iframe></div></div>
 <div class="item"><div class="cap"><span class="n">1</span>Choix des suivis</div><div class="phone"><iframe title="Choix des suivis" src="consonote/index.html#demo=menu"></iframe></div></div>
 <div class="item"><div class="cap"><span class="n">2</span>Aujourd'hui <span class="tag mod">Modifié</span></div><div class="phone"><iframe title="Aujourd'hui" src="consonote/index.html#demo=saisie"></iframe></div></div>
 <div class="item"><div class="cap"><span class="n">3</span>Journal d'un jour passé <span class="tag">Nouveau</span></div><div class="phone"><iframe title="Journal d'un jour passé" src="consonote/index.html#demo=past"></iframe></div></div>
@@ -69,5 +70,6 @@ h2{margin:0;font:600 11px 'Instrument Sans',system-ui,sans-serif;letter-spacing:
 <div style="width:900px;max-width:100%;height:1510px;border-radius:28px;overflow:hidden;background:#ebe7e0;box-shadow:0 20px 50px rgba(28,25,23,.12)"><iframe title="Widgets" src="Widgets%20Consonote.html" style="width:100%;height:100%;border:0;display:block"></iframe></div>
 </section>
 </main>
+<script>document.getElementById("splre").addEventListener("click",function(){var f=document.getElementById("spl");f.src="about:blank";setTimeout(function(){f.src="consonote/index.html#splash"},60)});</script>
 </body>
 </html>
