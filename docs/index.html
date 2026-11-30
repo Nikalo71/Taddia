@@ -38,7 +38,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #1c1917;outline-offset:2p
 #splash .sky1{background:linear-gradient(180deg,#3f7fd6 0%,#7fb4ea 38%,#bfe0f6 72%,#eaf5fc 100%);opacity:0}
 #splash .halo{background:radial-gradient(circle at 50% 12%,rgba(255,255,255,.85),rgba(255,255,255,0) 48%);opacity:0}
 #splash .vig{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(10,30,60,.18));pointer-events:none}
-#splash .seg{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1}
+#splash .seg{fill:none;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0}
 #splash .lf{transform-box:view-box;transform-origin:0 0;transform:scale(0)}
 #splash .nd{opacity:0}
 #splash .bl{transform-box:view-box;transform-origin:0 0;transform:scaleY(0)}
@@ -60,7 +60,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #1c1917;outline-offset:2p
 #splash.play .sway{transform-box:view-box;transform-origin:0 0;animation:sp-sway 2.4s ease-in-out 2s infinite}
 @keyframes sp-fade{to{opacity:1}}
 @keyframes sp-rayin{to{opacity:.9}}
-@keyframes sp-draw{to{stroke-dashoffset:0}}
+@keyframes sp-draw{from{opacity:1;stroke-dashoffset:1}to{opacity:1;stroke-dashoffset:0}}
 @keyframes sp-unfurl{0%{transform:scale(0) rotate(-35deg)}100%{transform:scale(1) rotate(0)}}
 @keyframes sp-grow{to{transform:scaleY(1)}}
 @keyframes sp-float{0%{opacity:0;transform:translate(0,0)}25%{opacity:.9}100%{opacity:0;transform:translate(var(--x),-70px)}}
