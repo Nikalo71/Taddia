@@ -728,7 +728,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #1c1917;outline-offset:2p
 
   render(true);
 
-  var splashMs = 0;
+  var splashMs = 0, splashEnd = null, splashOver = false;
   /* ---------- Écran d'ouverture : à la 1re ouverture, puis toutes les 10 ouvertures ---------- */
   (function () {
     var force = /splash/.test(location.hash), demo = /demo=/.test(location.hash), n = 0;
@@ -736,7 +736,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #1c1917;outline-offset:2p
       n = (parseInt(localStorage.getItem('consonote-opens'), 10) || 0) + 1;
       if (!demo) localStorage.setItem('consonote-opens', String(n));
     } catch (e) {}
-    if (demo || /gate/.test(location.hash) || !(force || n % 10 === 1)) return;
+    if (demo || (/gate/.test(location.hash) && !force) || !(force || n % 10 === 1)) return;
+    splashEnd = function () { };
     var calm0 = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     splashMs = calm0 ? 1200 : 3000;
     var el = document.createElement('div');
@@ -746,7 +747,7 @@ button:focus-visible,a:focus-visible{outline:2px solid #1c1917;outline-offset:2p
     void el.offsetWidth;
     el.className = 'play';
     var done = false;
-    function close() { if (done) return; done = true; el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 500); }
+    function close() { if (done) return; done = true; el.classList.add('out'); setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); splashOver = true; if (splashEnd) splashEnd(); }, 500); }
     el.addEventListener('click', close);
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     setTimeout(close, calm ? 1200 : 3000);
@@ -770,7 +771,8 @@ button:focus-visible,a:focus-visible{outline:2px solid #1c1917;outline-offset:2p
     if (root) { root.setAttribute('inert', ''); root.setAttribute('aria-hidden', 'true'); }
     var ok = document.getElementById('gate-ok');
     /* pause de 2 s après la fin de l’animation d’ouverture : le temps de lire le message */
-    setTimeout(function () { g.className = 'ready'; try { ok.focus(); } catch (e) {} }, splashMs + 2000);
+    function reveal() { setTimeout(function () { g.className = 'ready'; try { ok.focus(); } catch (e) {} }, 2000); }
+    if (splashEnd && !splashOver) splashEnd = reveal; else reveal();
     g.addEventListener('keydown', function (e) { if (e.key === 'Tab') { e.preventDefault(); ok.focus(); } });
     ok.addEventListener('click', function () {
       try { localStorage.setItem('consonote-ack-v1', '1'); } catch (e) {}
